@@ -1,0 +1,29 @@
+{
+  "description": "AES-256-GCM field crypto vectors. token = 'enc:v1:' + base64(nonce[12]||ciphertext||tag[16]); AAD = '<object_type>:<prop>' (UTF-8). Keys are fake, test-only.",
+  "vectors": [
+    {
+      "key_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "object_type": "Worker",
+      "prop": "fullName",
+      "plaintext": "Батбаяр Дорж",
+      "nonce_b64": "AAECAwQFBgcICQoL",
+      "token": "enc:v1:AAECAwQFBgcICQoLl5MGqxRnEqpd8UYEYGlYvRcGOeVwq+miCJUl5kF1rGIjpxFbmw5B"
+    },
+    {
+      "key_b64": "paWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaU=",
+      "object_type": "Worker",
+      "prop": "phone",
+      "plaintext": "99112233",
+      "nonce_b64": "ERERERERERERERER",
+      "token": "enc:v1:ERERERERERERERERQRgPvKKAWBgmS1BpDKM6eqha2cBzJ+H0"
+    },
+    {
+      "key_b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+      "object_type": "NearMiss",
+      "prop": "reporterWorkerId",
+      "plaintext": "W-0042",
+      "nonce_b64": "AAAAAAAAAAAAAAAA",
+      "token": "enc:v1:AAAAAAAAAAAAAAAA6Bio7EEJWv+oil3OyiTJVs+PBymKOg=="
+    }
+  ]
+}
