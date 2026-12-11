@@ -153,9 +153,9 @@ body {
 .row-flash { animation: row-flash 1.6s ease-out; }
 
 /* ---- glitch text ---- */
-.gt-overlay { white-space: pre-wrap; overflow-wrap: anywhere; }
-.gt-hot { display: inline-block; color: var(--accent); animation: gt-jit 90ms steps(2) infinite; }
-.gt-cursor { display: inline-block; width: .55em; height: .9em; margin-left: 1px; vertical-align: -0.08em; background: var(--accent); animation: gt-blink 420ms steps(1) infinite; }
+.gt-slot { position: relative; }
+.gt-hot { position: absolute; inset: 0; overflow: hidden; text-align: center; color: var(--accent); animation: gt-jit 90ms steps(2) infinite; }
+.gt-cursor { position: absolute; left: 100%; top: .12em; width: .5em; height: .9em; margin-left: 1px; background: var(--accent); animation: gt-blink 420ms steps(1) infinite; }
 @keyframes gt-jit { 0% { transform: translate(0, 0); opacity: 1 } 33% { transform: translate(1px, -1px); opacity: .7 } 66% { transform: translate(-1px, 1px); opacity: 1 } 100% { transform: translate(0, 0); opacity: .8 } }
 @keyframes gt-blink { 50% { opacity: 0 } }
 

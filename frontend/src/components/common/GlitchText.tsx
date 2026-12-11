@@ -46,18 +46,32 @@ export function GlitchText({ children, as = "span", className, delay = 0 }: { ch
     return () => { io.disconnect(); clearTimeout(timer); cancelAnimationFrame(raf); };
   }, [delay]);
 
-  const running = phase === "run" && f;
   const Tag = as;
+  const cs = Array.from(text);
+  const doneLen = phase === "run" && f ? Array.from(f.done).length : 0;
+  const hot = phase === "run" && f ? Array.from(f.hot) : [];
+  const hidden = phase === "wait" || phase === "run";
+  // Every frame renders the real characters in their final positions: resolved ones visible, the
+  // scramble window as a glyph clipped to the real char's box, the rest invisible. Wrapping is
+  // therefore identical to the final text on every frame, so nothing can overflow or reflow.
   return (
-    <Tag ref={ref} className={`gt relative ${className ?? ""}`} aria-label={text}>
-    <span className="gt-base" style={phase === "wait" || phase === "run" ? { opacity: 0 } : undefined}>{text}</span>
-    {running && (
-      <span aria-hidden className="gt-overlay pointer-events-none absolute inset-0">
-        {f.done}
-        {Array.from(f.hot).map((c, i) => <span key={i} className="gt-hot" style={{ animationDelay: `${i * 37}ms` }}>{c}</span>)}
-        <i className="gt-cursor" />
+    <Tag ref={ref} className={`gt relative ${className ?? ""}`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {!hidden ? text : (
+          <>
+            {cs.slice(0, doneLen).join("")}
+            {hot.map((g, i) => (
+              <span key={i} className="gt-slot">
+                <span className="invisible">{cs[doneLen + i]}</span>
+                <span className="gt-hot">{g}</span>
+                {i === hot.length - 1 && <i className="gt-cursor" />}
+              </span>
+            ))}
+            <span className="invisible">{cs.slice(doneLen + hot.length).join("")}</span>
+          </>
+        )}
       </span>
-    )}
     </Tag>
   );
 }
