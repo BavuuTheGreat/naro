@@ -95,4 +95,13 @@ describe("client", () => {
     expect(e.status).toBe(400);
     expect(e.body).toEqual({ error: "UNKNOWN_PROPERTY", property: "x" });
   });
+
+  it("non_json_error_body_throws_NaroApiError", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>Bad Gateway</html>", { status: 502 })));
+    const c = createClient("http://h", "coal", id);
+    const e = await c(Shipment).fetchPage({}).catch((x) => x);
+    expect(e).toBeInstanceOf(NaroApiError);
+    expect(e.status).toBe(502);
+    expect(e.body).toBe("<html>Bad Gateway</html>");
+  });
 });

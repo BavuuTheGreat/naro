@@ -28,7 +28,10 @@ export function createClient(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const text = await res.text();
-    const parsed = text ? JSON.parse(text) : null;
+    let parsed: unknown = null;
+    if (text) {
+      try { parsed = JSON.parse(text); } catch { parsed = text; }
+    }
     if (!res.ok) throw new NaroApiError(res.status, parsed);
     return parsed;
   };
