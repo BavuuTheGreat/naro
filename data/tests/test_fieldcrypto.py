@@ -31,3 +31,17 @@ def test_crypto_aad_binding():
         decrypt(KEY, "Worker", "fullName", t)
     with pytest.raises(InvalidTag):
         decrypt(KEY, "Contractor", "phone", t)
+
+
+@pytest.mark.parametrize("n", [0, 16, 24, 31, 33])
+def test_key_length_enforced(n):
+    with pytest.raises(ValueError):
+        encrypt(bytes(n), "Worker", "phone", "x")
+    good = encrypt(KEY, "Worker", "phone", "x")
+    with pytest.raises(ValueError):
+        decrypt(bytes(n), "Worker", "phone", good)
+
+
+def test_nonce_length_enforced():
+    with pytest.raises(ValueError):
+        encrypt_with_nonce(KEY, bytes(8), "Worker", "phone", "x")

@@ -50,3 +50,43 @@ def test_personal_column_dropped_drops_tag(spark):
     run(drop, spark, InMemoryLineageStore())
     assert read_tags(spark, "naro.curated.keep").personal_columns == ["fullName"]
     assert read_tags(spark, "naro.curated.drop").personal_columns == []
+
+
+def test_zero_input_requires_declaration(spark):
+    import pytest
+
+    spark.sql("CREATE NAMESPACE IF NOT EXISTS naro.curated")
+    mk = lambda out: transform_df(out)(lambda: spark.createDataFrame([(1, "a")], ["id", "phone"]))  # noqa: E731
+    with pytest.raises(ValueError):
+        run(mk(Output("curated.z0")), spark, InMemoryLineageStore())
+    run(mk(Output("curated.z1", purposes=["ops"], personal_columns=["phone"])), spark, InMemoryLineageStore())
+    t = read_tags(spark, "naro.curated.z1")
+    assert t.allowed_purposes == ["ops"] and t.personal_columns == ["phone"]
+
+
+def test_personal_match_case_insensitive(spark):
+    _mk(spark, "clean", "cw", [(1, "Бат")], ["id", "fullName"], ["a"], ["fullName"])
+    spark.sql("CREATE NAMESPACE IF NOT EXISTS naro.curated")
+    t = transform_df(Output("curated.cw"), w=Input("clean.cw"))(lambda w: w.selectExpr("id", "fullName as FullName"))
+    run(t, spark, InMemoryLineageStore())
+    assert read_tags(spark, "naro.curated.cw").personal_columns == ["FullName"]
+
+
+def test_tag_values_validated(spark):
+    import pytest
+
+    with pytest.raises(ValueError):
+        write_tags(spark, "naro.clean.workers", ["a'b"], [])
+    with pytest.raises(ValueError):
+        write_tags(spark, "naro.clean.workers", ["a"], ["x', 'k'='v"])
+
+
+def test_rest_mode_needs_credentials(monkeypatch):
+    import pytest
+
+    from naro_data.catalog import spark_session
+
+    monkeypatch.delenv("MINIO_ROOT_PASSWORD", raising=False)
+    monkeypatch.setenv("MINIO_ROOT_USER", "u")
+    with pytest.raises(RuntimeError, match="MINIO_ROOT_PASSWORD"):
+        spark_session("rest", "s3://warehouse")

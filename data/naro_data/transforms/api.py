@@ -10,6 +10,9 @@ class Input:
 @dataclass(frozen=True)
 class Output:
     path: str
+    # Required for transforms with no Inputs (nothing to inherit tags from).
+    purposes: list[str] | None = None
+    personal_columns: list[str] | None = None
 
 
 @dataclass(frozen=True)
