@@ -13,7 +13,7 @@ services:
     environment:
       POSTGRES_DB: naro
       POSTGRES_USER: naro
-      POSTGRES_PASSWORD: naro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-naro}
     networks: [data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U naro -d naro"]
@@ -23,17 +23,26 @@ services:
   minio:
     image: bitnamilegacy/minio:2025.7.23
     environment:
-      MINIO_ROOT_USER: naro
-      MINIO_ROOT_PASSWORD: naro-secret
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-naro}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-naro-secret}
     networks: [data]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 2s
+      retries: 30
 
   minio-init:
     image: bitnamilegacy/minio-client:2025.7.21
-    depends_on: [minio]
+    depends_on:
+      minio:
+        condition: service_healthy
     restart: "no"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-naro}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-naro-secret}
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - until mc alias set local http://minio:9000 naro naro-secret; do sleep 1; done; mc mb --ignore-existing local/warehouse
+      - until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 1; done; mc mb --ignore-existing local/warehouse
     networks: [data]
 
   iceberg-rest:
@@ -46,14 +55,21 @@ services:
       CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
       CATALOG_S3_ENDPOINT: http://minio:9000
       CATALOG_S3_PATH__STYLE__ACCESS: "true"
-      AWS_ACCESS_KEY_ID: naro
-      AWS_SECRET_ACCESS_KEY: naro-secret
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-naro}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-naro-secret}
       AWS_REGION: us-east-1
     networks: [data]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8181/v1/config"]
+      interval: 3s
+      retries: 40
 
   proxy:
     image: alpine/socat:1.8.0.3
-    depends_on: [postgres, minio, iceberg-rest]
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+      iceberg-rest: {condition: service_healthy}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

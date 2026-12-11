@@ -12,6 +12,10 @@ curl -sf 127.0.0.1:8181/v1/config >/dev/null || fail "iceberg-rest not answering
 # egress must fail; run only if postgres is actually up, else this passes vacuously
 $DC exec -T postgres true || fail "postgres container not running"
 if $DC exec -T postgres sh -c 'wget -q -T 3 -O- https://example.com' >/dev/null 2>&1; then
-  fail "postgres has internet egress"
+  fail "postgres has internet egress (DNS name)"
+fi
+# IP literal too: DNS failure alone must not make the check pass
+if $DC exec -T postgres sh -c 'wget -q -T 3 -O- http://1.1.1.1' >/dev/null 2>&1; then
+  fail "postgres has internet egress (IP literal)"
 fi
 echo "SMOKE OK"
