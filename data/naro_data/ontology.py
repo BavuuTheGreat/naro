@@ -38,7 +38,10 @@ class ObjectType:
 class LinkType:
     from_type: str
     to_type: str
-    via: str
+    from_property: str
+    to_property: str
+    many: bool = False
+    when: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -69,5 +72,5 @@ def load_ontology(path: Path) -> Ontology:
             t["apiName"], t["displayName"], t["primaryKey"], t["backingDataset"],
             t["allowedPurposes"], props,
         )
-    links = [LinkType(l["from"], l["to"], l["via"]) for l in raw["linkTypes"]]
+    links = [LinkType(l["from"], l["to"], l["fromProperty"], l["toProperty"], l.get("many", False), l.get("when")) for l in raw["linkTypes"]]
     return Ontology(types, links, raw.get("actionTypes", []))

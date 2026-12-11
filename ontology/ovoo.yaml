@@ -53,8 +53,8 @@ objectTypes:
     properties:
       shiftId: {column: shift_id, type: string, nullable: false}
       siteId: {column: site_id, type: string, nullable: false}
-      start: {column: start, type: timestamp, nullable: false}
-      end: {column: end, type: timestamp, nullable: false}
+      startAt: {column: start_at, type: timestamp, nullable: false}
+      endAt: {column: end_at, type: timestamp, nullable: false}
       crew: {column: crew, type: string, nullable: false}
   - apiName: Contractor
     displayName: {en: Contractor, mn: Гүйцэтгэгч}
@@ -165,19 +165,26 @@ objectTypes:
       status: {column: status, type: string, nullable: false}
       decidedBy: {column: decided_by, type: string, nullable: true}
       decisionReason: {column: decision_reason, type: string, nullable: true}
+# Link contract: join is  <from>.<fromProperty> = <to>.<toProperty>.
+# many: true when fromProperty is an array (string[]) holding the target keys.
+# when: {prop: Value} restricts the link to rows of the from type where prop == Value.
 linkTypes:
-  - {from: Site, to: Zone, via: siteId}
-  - {from: Zone, to: Equipment, via: zoneId}
-  - {from: Equipment, to: SensorReading, via: equipmentId}
-  - {from: Shift, to: ShiftAssignment, via: shiftId}
-  - {from: Worker, to: ShiftAssignment, via: workerId}
-  - {from: ShiftAssignment, to: Equipment, via: equipmentId}
-  - {from: Incident, to: Zone, via: zoneId}
-  - {from: Incident, to: Equipment, via: equipment}
-  - {from: Incident, to: Worker, via: workers}
-  - {from: SafetyRisk, to: Equipment, via: scopeId}
-  - {from: SafetyRisk, to: Zone, via: scopeId}
-  - {from: SafetyRisk, to: Shift, via: scopeId}
-  - {from: Recommendation, to: SafetyRisk, via: riskId}
+  - {from: Site, to: Zone, fromProperty: siteId, toProperty: siteId}
+  - {from: Zone, to: Equipment, fromProperty: zoneId, toProperty: zoneId}
+  - {from: Equipment, to: SensorReading, fromProperty: equipmentId, toProperty: equipmentId}
+  - {from: SensorReading, to: Zone, fromProperty: zoneId, toProperty: zoneId}
+  - {from: Shift, to: ShiftAssignment, fromProperty: shiftId, toProperty: shiftId}
+  - {from: Worker, to: ShiftAssignment, fromProperty: workerId, toProperty: workerId}
+  - {from: ShiftAssignment, to: Equipment, fromProperty: equipmentId, toProperty: equipmentId}
+  - {from: Incident, to: Zone, fromProperty: zoneId, toProperty: zoneId}
+  - {from: Incident, to: Equipment, fromProperty: equipment, toProperty: equipmentId, many: true}
+  - {from: Incident, to: Worker, fromProperty: workers, toProperty: workerId, many: true}
+  - {from: Worker, to: Site, fromProperty: siteId, toProperty: siteId}
+  - {from: Worker, to: Contractor, fromProperty: contractorId, toProperty: contractorId}
+  - {from: Contractor, to: Site, fromProperty: siteId, toProperty: siteId}
+  - {from: SafetyRisk, to: Equipment, fromProperty: scopeId, toProperty: equipmentId, when: {scopeType: Equipment}}
+  - {from: SafetyRisk, to: Zone, fromProperty: scopeId, toProperty: zoneId, when: {scopeType: Zone}}
+  - {from: SafetyRisk, to: Shift, fromProperty: scopeId, toProperty: shiftId, when: {scopeType: Shift}}
+  - {from: Recommendation, to: SafetyRisk, fromProperty: riskId, toProperty: riskId}
 # No actionTypes in MVP: decisions and cases use dedicated endpoints.
 actionTypes: []
