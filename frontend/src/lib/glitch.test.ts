@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frame, GLYPHS, totalTicks } from "./glitch";
+import { frame, GLYPHS, TICK_MS, totalTicks } from "./glitch";
 
 const seeded = (s = 1) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 
@@ -7,7 +7,7 @@ describe("glitch scheduler", () => {
   it("starts with nothing resolved and a scrambled window", () => {
     const f = frame("Every tonne", 0, seeded());
     expect(f.done).toBe("");
-    expect(f.hot).toHaveLength(3);
+    expect(f.hot).toHaveLength(4);
     expect(f.finished).toBe(false);
   });
   it("resolves left to right, monotonically", () => {
@@ -34,7 +34,7 @@ describe("glitch scheduler", () => {
     for (const [i, c] of Array.from(f.hot).entries()) { if (i % 2) expect(c).toBe(" "); else expect(GLYPHS).toContain(c); }
   });
   it("long text finishes in bounded ticks", () => {
-    expect(totalTicks("x".repeat(300))).toBeLessThanOrEqual(35);
+    expect(totalTicks("x".repeat(300)) * TICK_MS).toBeLessThanOrEqual(2600); // paced, but capped ~2.6s
   });
   it("is deterministic for a given seed", () => {
     expect(frame("Naro", 1, seeded(7))).toEqual(frame("Naro", 1, seeded(7)));

@@ -1,6 +1,6 @@
 // Pure scheduler for the glitch-typewriter effect. No React, no timers: frame(text, tick) is a function of tick.
 export const GLYPHS = "ABCDEFGHJKLMNPRSTUVXYZ0123456789ΣΔΩДЖЗИЛФЦШЭЮЯӨҮЄ#%&*+=<>/\\|_░▒▓";
-export const TICK_MS = 32;
+export const TICK_MS = 50;
 
 export interface GlitchOpts { maxTicks?: number; minSpeed?: number; hot?: number }
 export interface GlitchFrame {
@@ -15,7 +15,7 @@ export interface GlitchFrame {
 const chars = (s: string) => Array.from(s); // code points, so Cyrillic/symbols never split
 
 /** Chars resolved per tick: long text speeds up so the whole line finishes within maxTicks. */
-export function speed(len: number, { maxTicks = 28, minSpeed = 0.7 }: GlitchOpts = {}) {
+export function speed(len: number, { maxTicks = 48, minSpeed = 0.4 }: GlitchOpts = {}) {
   return Math.max(minSpeed, len / maxTicks);
 }
 
@@ -27,7 +27,7 @@ export function totalTicks(text: string, opts: GlitchOpts = {}) {
 export function frame(text: string, tick: number, rand: () => number, opts: GlitchOpts = {}): GlitchFrame {
   const cs = chars(text);
   const resolved = Math.min(cs.length, Math.max(0, Math.floor(tick * speed(cs.length, opts))));
-  const hotEnd = Math.min(cs.length, resolved + (opts.hot ?? 3));
+  const hotEnd = Math.min(cs.length, resolved + (opts.hot ?? 4));
   const hot = cs.slice(resolved, hotEnd).map((c) => (/\s/.test(c) ? c : GLYPHS[Math.floor(rand() * GLYPHS.length)])).join("");
   return { done: cs.slice(0, resolved).join(""), hot, finished: tick >= totalTicks(text, opts) };
 }
