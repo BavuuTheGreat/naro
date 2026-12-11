@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Frame } from "@/components/common/Frame";
 import { IncidentMapMock } from "@/components/landing/SurveillanceMocks";
+import { SiteMapMock } from "@/components/products/OvooMocks";
 import type { ProductSlug } from "@/lib/products";
 
 const MONO = "var(--font-jbmono), monospace";
@@ -24,12 +25,12 @@ function Live({ label = "LIVE" }: { label?: string }) {
   return <span className="label-mono flex items-center gap-1.5 text-[10px]"><i className="live-dot size-1.5 bg-ok" />{label}</span>;
 }
 
-function MiningMock() {
+function CustodyMock() {
   const tonnes = useTicker(18420.0, 0.6, 900);
   const bars = [30, 44, 38, 52, 47, 61, 55, 68, 58, 72, 66, 78, 70, 84, 76, 90];
   const stages = ["PIT", "SCALE", "LOT", "AGV", "CUSTOMS"];
   return (
-    <Frame tag="CUSTODY / SHP-0417" status={<Live />}>
+    <Frame tag="CUSTODY / SHP-0417" status={<Live label="PREVIEW" />}>
       <div className="p-4">
         <svg viewBox="0 0 300 44" className="w-full" aria-hidden>
           <line x1="14" y1="14" x2="286" y2="14" stroke="#fff" strokeOpacity="0.18" />
@@ -127,38 +128,14 @@ function EmergencyMock() {
   );
 }
 
-function BorderMock() {
-  return (
-    <Frame tag="CROSSING / LANE 2" status={<Live label="PREVIEW" />}>
-      <div className="p-4">
-        <svg viewBox="0 0 260 90" className="w-full" aria-hidden>
-          <line x1="0" y1="30" x2="260" y2="30" stroke="#fff" strokeOpacity="0.2" /><line x1="0" y1="58" x2="260" y2="58" stroke="#fff" strokeOpacity="0.2" />
-          <line x1="130" y1="14" x2="130" y2="74" stroke="var(--accent)" strokeDasharray="2 3" />
-          <text x="130" y="86" textAnchor="middle" fontSize="7.5" fill="#8b8b94" fontFamily={MONO} letterSpacing="0.8">BORDER LINE</text>
-          {[0, 1, 2].map((i) => (
-            <rect key={i} y="37" width="22" height="14" fill="#17171a" stroke={i === 1 ? "var(--accent)" : "#ededed"} strokeOpacity={i === 1 ? 1 : 0.45}>
-              <animate attributeName="x" values="-30;270" dur="9s" begin={`${-i * 3}s`} repeatCount="indefinite" />
-            </rect>
-          ))}
-          <g stroke="var(--accent)" fill="none" strokeWidth="1"><path d="M78 33v-6h6M104 33v-6h-6" transform="translate(40 0)" /></g>
-        </svg>
-        <dl className="tnum mt-2 grid grid-cols-2 gap-3 border-t border-line pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em]">
-          <div><dt className="text-dim">Declared</dt><dd className="text-fg">28.0 t / coal</dd></div>
-          <div><dt className="text-dim">Observed</dt><dd className="text-accent">31.4 t / flag</dd></div>
-        </dl>
-      </div>
-    </Frame>
-  );
-}
-
 export function ProductMock({ slug }: { slug: ProductSlug }) {
   return (
     <div aria-hidden>
-      {slug === "ovoo" && <MiningMock />}
+      {slug === "ovoo" && <SiteMapMock card />}
       {slug === "nuur" && <NuurMock />}
       {slug === "khiimori" && <EmergencyMock />}
       {slug === "gol" && <TrafficMock />}
-      {slug === "ortoo" && <BorderMock />}
+      {slug === "ortoo" && <CustodyMock />}
       {slug === "sakhius" && <IncidentMapMock />}
     </div>
   );

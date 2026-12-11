@@ -34,7 +34,7 @@ function Card({ p, i }: { p: Product; i: number }) {
         {/* photo by default; on hover/focus/tap the in-code mock wipes in over it */}
         <div className="relative mt-6 aspect-[16/10] overflow-hidden border border-line">
           <Photo src={p.images[0]} sizes="(min-width: 768px) 40vw, 100vw" />
-          <div className="rm absolute inset-0 z-[5] flex items-center overflow-hidden bg-bg"><div className="w-full"><ProductMock slug={p.slug} /></div></div>
+          <div className="rm mock-fill absolute inset-0 z-[5] overflow-hidden bg-bg"><ProductMock slug={p.slug} /></div>
         </div>
         <ProductWordmark brand={p} className="mt-7" />
         <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-muted">{t(p.desc)}</p>

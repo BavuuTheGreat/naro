@@ -175,4 +175,8 @@ body {
 /* inverse (.rm): photo shows by default; the in-code mock wipes in over it on hover/focus/tap, on touch too */
 .rm { clip-path: inset(0 100% 0 0); transition: clip-path 280ms cubic-bezier(.2,.7,.2,1); }
 .group:hover .rm, .group:focus-visible .rm, .group:focus-within .rm, .group:active .rm { clip-path: inset(0 0 0 0); }
+/* card mock fills the media frame: wrapper > Frame stretches, its body centres in the leftover height */
+.mock-fill > div, .mock-fill > div > div { height: 100%; }
+.mock-fill > div > div { display: flex; flex-direction: column; }
+.mock-fill > div > div > div:last-child { margin-block: auto; }
 @media (prefers-reduced-motion: reduce) { .rm { transition: none; } }
