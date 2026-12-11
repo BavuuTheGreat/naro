@@ -9,7 +9,7 @@ const jbmono = JetBrains_Mono({ variable: "--font-jbmono", subsets: ["latin", "c
 
 export const metadata: Metadata = {
   title: "Naro — public-good data platform for Mongolia",
-  description: "Software for the public good: humans decide, every access has a purpose and a record, and data stays in Mongolia. Products for mining safety, environment, emergency response, public services, trade and public safety.",
+  description: "See clearly. Decide well. Naro brings scattered data into one clear picture; humans decide, every access has a purpose and a record, and data stays in Mongolia. Products for mining safety, environment, emergency response, public services, trade and public safety.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
