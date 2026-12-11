@@ -72,12 +72,20 @@ Defined in `ontology/ovoo.yaml`; Java and Python both read this one file.
 | Worker | workerId, **fullName**, **registerNumber**, **phone**, role, siteId | **yes** |
 | ShiftAssignment | workerId, shiftId, equipmentId, hoursWorked | yes (links a person) |
 | Incident | incidentId, siteId, zoneId, kind, severity, at, narrative, equipment[], workers[] | yes when workers[] is set |
+| Contractor | contractorId, name, siteId, kind (mining contractor, haulage, maintenance) | no |
+| GroundEvent | eventId, zoneId, kind (seismic, rockfall, wall movement), magnitude, at | no |
+| NearMiss | reportId, zoneId, kind, at, narrative, **reporterWorkerId (null when filed confidentially)** | only if reporter named |
+| ConsentRecord | workerId, scope (fatigue camera, wearable), givenAt, withdrawnAt | yes |
 | SafetyRisk | riskId, scope (equipment, zone or shift — never a named person), score, factors[], sourceRecords[] | no |
 | Recommendation | recId, riskId, text, sourceRecords[], confidence, status, decidedBy, decisionReason | no |
 
 Links: Site → Zone → Equipment → SensorReading; Shift → ShiftAssignment ← Worker; ShiftAssignment →
 Equipment; Incident → Zone, Equipment, Worker; SafetyRisk → Equipment | Zone | Shift; Recommendation →
 SafetyRisk.
+
+Worker gains `contractorId` (contractors and subcontractors are central in recent incidents). Fatigue
+data from cameras or wearables is ingested only for workers with an active `ConsentRecord` (biometric
+data under the Personal Data Protection Law). See [docs/products/ovoo.md](docs/products/ovoo.md).
 
 Design rule: **risk is computed for equipment, zones and shifts, never ranked per worker.** A fatigue
 signal says "truck HT-12 on night shift B, 11 h on duty". It does not say "worker X is a risk".
