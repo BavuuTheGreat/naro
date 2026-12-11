@@ -1,0 +1,6 @@
+# MN labels need native-speaker review before pilot.
+purposes:
+  - {id: mine_safety, sensitive: false, label_en: Mine safety, label_mn: Уурхайн аюулгүй байдал}
+  - {id: operations, sensitive: false, label_en: Operations, label_mn: Үйл ажиллагаа}
+  - {id: environmental_compliance, sensitive: false, label_en: Environmental compliance, label_mn: "Байгаль орчны хяналт, шаардлага"}
+  - {id: incident_investigation, sensitive: true, label_en: Incident investigation, label_mn: Ослын шалгалт}

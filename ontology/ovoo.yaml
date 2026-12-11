@@ -1,0 +1,183 @@
+# Ovoo ontology (ARCHITECTURE.md section 4). MN names need native review.
+objectTypes:
+  - apiName: Site
+    displayName: {en: Site, mn: Уурхай}
+    primaryKey: siteId
+    backingDataset: sites
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      siteId: {column: site_id, type: string, nullable: false}
+      name: {column: name, type: string, nullable: false}
+      nameMn: {column: name_mn, type: string, nullable: false}
+      aimag: {column: aimag, type: string, nullable: false}
+      commodity: {column: commodity, type: string, nullable: false}
+  - apiName: Zone
+    displayName: {en: Zone, mn: Бүс}
+    primaryKey: zoneId
+    backingDataset: zones
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      zoneId: {column: zone_id, type: string, nullable: false}
+      siteId: {column: site_id, type: string, nullable: false}
+      kind: {column: kind, type: string, nullable: false}
+      geometry: {column: geometry, type: string, nullable: false}
+  - apiName: Equipment
+    displayName: {en: Equipment, mn: Тоног төхөөрөмж}
+    primaryKey: equipmentId
+    backingDataset: equipment
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      equipmentId: {column: equipment_id, type: string, nullable: false}
+      siteId: {column: site_id, type: string, nullable: false}
+      zoneId: {column: zone_id, type: string, nullable: true}
+      kind: {column: kind, type: string, nullable: false}
+      model: {column: model, type: string, nullable: false}
+      status: {column: status, type: string, nullable: false}
+  - apiName: SensorReading
+    displayName: {en: Sensor reading, mn: Мэдрэгчийн заалт}
+    primaryKey: readingId
+    backingDataset: sensor_readings
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      readingId: {column: reading_id, type: string, nullable: false}
+      equipmentId: {column: equipment_id, type: string, nullable: true}
+      zoneId: {column: zone_id, type: string, nullable: true}
+      metric: {column: metric, type: string, nullable: false}
+      value: {column: value, type: double, nullable: false}
+      at: {column: at, type: timestamp, nullable: false}
+  - apiName: Shift
+    displayName: {en: Shift, mn: Ээлж}
+    primaryKey: shiftId
+    backingDataset: shifts
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      shiftId: {column: shift_id, type: string, nullable: false}
+      siteId: {column: site_id, type: string, nullable: false}
+      start: {column: start, type: timestamp, nullable: false}
+      end: {column: end, type: timestamp, nullable: false}
+      crew: {column: crew, type: string, nullable: false}
+  - apiName: Contractor
+    displayName: {en: Contractor, mn: Гүйцэтгэгч}
+    primaryKey: contractorId
+    backingDataset: contractors
+    allowedPurposes: [mine_safety, operations, incident_investigation]
+    properties:
+      contractorId: {column: contractor_id, type: string, nullable: false}
+      name: {column: name, type: string, nullable: false}
+      siteId: {column: site_id, type: string, nullable: false}
+      kind: {column: kind, type: string, nullable: false}
+  - apiName: Worker
+    displayName: {en: Worker, mn: Ажилтан}
+    primaryKey: workerId
+    backingDataset: workers
+    allowedPurposes: [incident_investigation]
+    properties:
+      workerId: {column: worker_id, type: string, nullable: false}
+      fullName: {column: full_name, type: string, nullable: false, personal: true, revealPurposes: [incident_investigation]}
+      registerNumber: {column: register_number, type: string, nullable: false, personal: true, revealPurposes: [incident_investigation]}
+      phone: {column: phone, type: string, nullable: false, personal: true, revealPurposes: [incident_investigation]}
+      role: {column: role, type: string, nullable: false}
+      siteId: {column: site_id, type: string, nullable: false}
+      contractorId: {column: contractor_id, type: string, nullable: true}
+  - apiName: ShiftAssignment
+    displayName: {en: Shift assignment, mn: Ээлжийн хуваарилалт}
+    primaryKey: assignmentId
+    backingDataset: shift_assignments
+    allowedPurposes: [mine_safety, operations, incident_investigation]
+    properties:
+      assignmentId: {column: assignment_id, type: string, nullable: false}
+      workerId: {column: worker_id, type: string, nullable: false}
+      shiftId: {column: shift_id, type: string, nullable: false}
+      equipmentId: {column: equipment_id, type: string, nullable: true}
+      hoursWorked: {column: hours_worked, type: double, nullable: false, personal: true, revealPurposes: [mine_safety]}
+  - apiName: Incident
+    displayName: {en: Incident, mn: Осол, зөрчил}
+    primaryKey: incidentId
+    backingDataset: incidents
+    allowedPurposes: [mine_safety, operations, incident_investigation]
+    properties:
+      incidentId: {column: incident_id, type: string, nullable: false}
+      siteId: {column: site_id, type: string, nullable: false}
+      zoneId: {column: zone_id, type: string, nullable: true}
+      kind: {column: kind, type: string, nullable: false}
+      severity: {column: severity, type: string, nullable: false}
+      at: {column: at, type: timestamp, nullable: false}
+      narrative: {column: narrative, type: string, nullable: true}
+      equipment: {column: equipment, type: 'string[]', nullable: true}
+      workers: {column: workers, type: 'string[]', nullable: true, personal: true, revealPurposes: [incident_investigation]}
+  - apiName: GroundEvent
+    displayName: {en: Ground event, mn: Газрын хөдөлгөөн}
+    primaryKey: eventId
+    backingDataset: ground_events
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      eventId: {column: event_id, type: string, nullable: false}
+      zoneId: {column: zone_id, type: string, nullable: false}
+      kind: {column: kind, type: string, nullable: false}
+      magnitude: {column: magnitude, type: double, nullable: true}
+      at: {column: at, type: timestamp, nullable: false}
+  - apiName: NearMiss
+    displayName: {en: Near miss, mn: Осолд дөхсөн тохиолдол}
+    primaryKey: reportId
+    backingDataset: near_misses
+    allowedPurposes: [mine_safety, operations, incident_investigation]
+    properties:
+      reportId: {column: report_id, type: string, nullable: false}
+      zoneId: {column: zone_id, type: string, nullable: false}
+      kind: {column: kind, type: string, nullable: false}
+      at: {column: at, type: timestamp, nullable: false}
+      narrative: {column: narrative, type: string, nullable: true}
+      reporterWorkerId: {column: reporter_worker_id, type: string, nullable: true, personal: true, revealPurposes: [incident_investigation]}
+  - apiName: ConsentRecord
+    displayName: {en: Consent record, mn: Зөвшөөрлийн бүртгэл}
+    primaryKey: consentId
+    backingDataset: consent_records
+    allowedPurposes: [incident_investigation]
+    properties:
+      consentId: {column: consent_id, type: string, nullable: false}
+      workerId: {column: worker_id, type: string, nullable: false}
+      scope: {column: scope, type: string, nullable: false}
+      givenAt: {column: given_at, type: timestamp, nullable: false}
+      withdrawnAt: {column: withdrawn_at, type: timestamp, nullable: true}
+  - apiName: SafetyRisk
+    displayName: {en: Safety risk, mn: Аюулгүй байдлын эрсдэл}
+    primaryKey: riskId
+    backingDataset: safety_risks
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      riskId: {column: risk_id, type: string, nullable: false}
+      scopeType: {column: scope_type, type: string, nullable: false, enum: [Equipment, Zone, Shift]}
+      scopeId: {column: scope_id, type: string, nullable: false}
+      score: {column: score, type: double, nullable: false}
+      factors: {column: factors, type: 'string[]', nullable: false}
+      sourceRecords: {column: source_records, type: 'string[]', nullable: false}
+  - apiName: Recommendation
+    displayName: {en: Recommendation, mn: Зөвлөмж}
+    primaryKey: recId
+    backingDataset: recommendations
+    allowedPurposes: [mine_safety, operations, environmental_compliance]
+    properties:
+      recId: {column: rec_id, type: string, nullable: false}
+      riskId: {column: risk_id, type: string, nullable: false}
+      text: {column: text, type: string, nullable: false}
+      sourceRecords: {column: source_records, type: 'string[]', nullable: false}
+      confidence: {column: confidence, type: double, nullable: false}
+      status: {column: status, type: string, nullable: false}
+      decidedBy: {column: decided_by, type: string, nullable: true}
+      decisionReason: {column: decision_reason, type: string, nullable: true}
+linkTypes:
+  - {from: Site, to: Zone, via: siteId}
+  - {from: Zone, to: Equipment, via: zoneId}
+  - {from: Equipment, to: SensorReading, via: equipmentId}
+  - {from: Shift, to: ShiftAssignment, via: shiftId}
+  - {from: Worker, to: ShiftAssignment, via: workerId}
+  - {from: ShiftAssignment, to: Equipment, via: equipmentId}
+  - {from: Incident, to: Zone, via: zoneId}
+  - {from: Incident, to: Equipment, via: equipment}
+  - {from: Incident, to: Worker, via: workers}
+  - {from: SafetyRisk, to: Equipment, via: scopeId}
+  - {from: SafetyRisk, to: Zone, via: scopeId}
+  - {from: SafetyRisk, to: Shift, via: scopeId}
+  - {from: Recommendation, to: SafetyRisk, via: riskId}
+# No actionTypes in MVP: decisions and cases use dedicated endpoints.
+actionTypes: []
