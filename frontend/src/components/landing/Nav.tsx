@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { Photo } from "@/components/common/Photo";
 import { Wordmark } from "@/components/common/Logo";
+import { ProductWordmark } from "@/components/common/ProductWordmark";
 import { LangToggle } from "@/components/common/LangToggle";
 import { buttonVariants } from "@/components/ui/button";
-import { PRODUCTS, type ProductSlug } from "@/data/products";
-import { PRODUCT_IMAGES } from "@/lib/product-images";
+import { PRODUCTS, PRODUCT_IMAGES, statusKey, type ProductSlug } from "@/lib/products";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ export function Nav() {
   const open = openAt === path, mobile = mobileAt === path;
   const setOpen = (v: boolean | ((o: boolean) => boolean)) => setOpenAt((cur) => ((typeof v === "function" ? v(cur === path) : v) ? path : null));
   const setMobile = (v: boolean | ((o: boolean) => boolean)) => setMobileAt((cur) => ((typeof v === "function" ? v(cur === path) : v) ? path : null));
-  const [peek, setPeek] = useState<ProductSlug>("mining");
+  const [peek, setPeek] = useState<ProductSlug>("ovoo");
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const mouse = (e: React.PointerEvent) => e.pointerType === "mouse"; // touch taps fire hover then click; let click alone toggle
@@ -65,9 +65,8 @@ export function Nav() {
                     {PRODUCTS.map((p) => (
                       <li key={p.slug} className="bg-bg">
                         <Link href={p.href} onPointerEnter={() => setPeek(p.slug)} onFocus={() => setPeek(p.slug)} className="hover-line group block h-full p-4 outline-offset-[-2px]">
-                          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-dim"><span className="text-accent">{p.n}</span><StatusDot live={p.live} />{p.live ? t("status.live") : t("status.dev")}</p>
-                          <p className="mt-2 text-[15px] font-medium text-fg">{p.name}</p>
-                          <p className="mt-1 text-[12.5px] leading-snug text-muted">{t(p.tag)}</p>
+                          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-dim"><span className="text-accent">{p.n}</span><StatusDot live={p.live} />{t(statusKey(p.status))}</p>
+                          <ProductWordmark brand={p} size="sm" className="mt-2" />
                         </Link>
                       </li>
                     ))}
@@ -82,7 +81,7 @@ export function Nav() {
                       </div>
                     ))}
                     <div className="photo-fade-b absolute inset-0 z-[3]" />
-                    <p className="label-mono absolute bottom-3 left-3 z-[4] text-fg/90">{PRODUCTS.find((p) => p.slug === peek)?.n} / {PRODUCTS.find((p) => p.slug === peek)?.name}</p>
+                    <p className="label-mono absolute bottom-3 left-3 z-[4] text-fg/90">{PRODUCTS.find((p) => p.slug === peek)?.n} / {PRODUCTS.find((p) => p.slug === peek)?.name.toUpperCase()}</p>
                   </div>
                 </div>
               </div>
@@ -90,6 +89,7 @@ export function Nav() {
           </div>
           <Link className={link} href="/#platform">{t("nav.platform")}</Link>
           <Link className={link} href="/#company">{t("nav.company")}</Link>
+          <Link className={link} href="/principles">{t("nav.principles")}</Link>
         </nav>
 
         <div className="flex items-center gap-3">
@@ -109,7 +109,7 @@ export function Nav() {
               <li key={p.slug}><Link href={p.href} className="flex items-center gap-3 py-2.5 text-[14px] text-fg"><span className="relative block h-10 w-16 shrink-0 overflow-hidden"><Photo src={PRODUCT_IMAGES[p.slug][0]} sizes="64px" /></span><span className="flex-1"><span className="mr-3 font-mono text-[11px] text-accent">{p.n}</span>{p.name}</span><StatusDot live={p.live} /></Link></li>
             ))}
           </ul>
-          <div className="mt-4 flex gap-6 text-[14px] text-muted"><Link href="/#platform">{t("nav.platform")}</Link><Link href="/#company">{t("nav.company")}</Link><Link href="/app" className="text-fg">{t("nav.openApp")}</Link></div>
+          <div className="mt-4 flex gap-6 text-[14px] text-muted"><Link href="/#platform">{t("nav.platform")}</Link><Link href="/#company">{t("nav.company")}</Link><Link href="/principles">{t("nav.principles")}</Link><Link href="/app" className="text-fg">{t("nav.openApp")}</Link></div>
         </nav>
       )}
     </header>

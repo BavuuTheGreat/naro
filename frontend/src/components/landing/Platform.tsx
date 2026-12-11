@@ -3,8 +3,10 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { GlitchText } from "@/components/common/GlitchText";
 import { Reveal } from "@/components/common/Reveal";
+import { ProductWordmark } from "@/components/common/ProductWordmark";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { useI18n, type Key } from "@/lib/i18n";
+import { PLATFORM } from "@/lib/products";
 
 const STAGES: { t: Key; d: Key; chips: string[] }[] = [
   { t: "plat.1.t", d: "plat.1.d", chips: ["Weighbridge", "Cameras", "Customs", "Sensors", "CSV / API"] },
@@ -35,6 +37,7 @@ export function Platform() {
           <div className="col-span-12 md:col-span-7">
             <SectionLabel n="01">{t("plat.label")}</SectionLabel>
             <h2 className="display-xl mt-6 text-[36px] md:text-[56px]"><GlitchText>{t("plat.title")}</GlitchText></h2>
+            <ProductWordmark brand={PLATFORM} size="md" meaning className="mt-6" />
           </div>
           <p className="col-span-12 max-w-md self-end text-[15.5px] leading-relaxed text-muted md:col-span-4 md:col-start-9">{t("plat.sub")}</p>
         </Reveal>

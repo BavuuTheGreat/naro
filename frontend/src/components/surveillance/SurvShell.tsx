@@ -39,7 +39,7 @@ function Chrome({ children }: { children: ReactNode }) {
           </Link>
         </div>
         <ProductSwitcher current="surveillance" hide={hide} />
-        <nav aria-label="Surveillance sections" className="flex-1 space-y-0.5 overflow-y-auto p-2">
+        <nav aria-label="Sakhius sections" className="flex-1 space-y-0.5 overflow-y-auto p-2">
           {SURV_NAV.map(({ href, icon: Icon, k }) => (
             <Link key={href} href={href} title={ts(k)} aria-current={cur.href === href ? "page" : undefined}
               className={cn("flex h-9 items-center gap-3 border-l-2 px-2.5 text-[13px] transition-colors duration-150 hover:bg-surface-2 hover:text-fg", cur.href === href ? "border-accent bg-surface-2 text-fg" : "border-transparent text-muted")}>

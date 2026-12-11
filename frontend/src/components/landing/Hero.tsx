@@ -6,8 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { GlitchText } from "@/components/common/GlitchText";
 import { Photo } from "@/components/common/Photo";
 import { buttonVariants } from "@/components/ui/button";
-import { PRODUCTS } from "@/data/products";
-import { PRODUCT_IMAGES } from "@/lib/product-images";
+import { PRODUCTS, PRODUCT_IMAGES } from "@/lib/products";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { HeroNetwork } from "./HeroNetwork";
@@ -40,13 +39,13 @@ export function Hero() {
         </div>
       </div>
       <div className="relative z-[4] border-t border-line bg-bg/80">
-        <ul className="mx-auto grid max-w-[1280px] grid-cols-2 divide-line px-5 md:grid-cols-5 md:divide-x md:px-8">
+        <ul className="mx-auto grid max-w-[1280px] grid-cols-2 divide-line px-5 md:grid-cols-6 md:divide-x md:px-8">
           {PRODUCTS.map((p, i) => (
             <li key={p.slug} className={cn("border-line", i % 2 === 0 && "max-md:border-r", i > 1 && "max-md:border-t", i === 0 && "md:border-l")}>
               <Link href={p.href} className="hover-line group relative flex items-center gap-3 overflow-hidden px-4 py-4 text-[13px]">
                 <Photo src={PRODUCT_IMAGES[p.slug][0]} sizes="256px" className="rp opacity-40" />
                 <span className="relative z-[4] font-mono text-[11px] text-accent">{p.n}</span>
-                <span className="relative z-[4] text-fg">{p.name.replace("Naro ", "")}</span>
+                <span className="relative z-[4] uppercase tracking-[0.04em] text-fg">{p.name}</span>
                 <i className={cn("relative z-[4] ml-auto size-1.5", p.live ? "bg-ok" : "bg-dim")} aria-hidden />
               </Link>
             </li>

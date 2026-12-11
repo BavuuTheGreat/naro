@@ -172,3 +172,7 @@ body {
 .rp { clip-path: inset(0 100% 0 0); transform: scale(1.06); transition: clip-path 280ms cubic-bezier(.2,.7,.2,1), transform 420ms ease-out; }
 .group:hover .rp, .group:focus-visible .rp, .group:focus-within .rp, .rp[data-on="true"] { clip-path: inset(0 0 0 0); transform: scale(1); }
 @media (hover: none) { .rp { clip-path: inset(0); transform: none; } }
+/* inverse (.rm): photo shows by default; the in-code mock wipes in over it on hover/focus/tap, on touch too */
+.rm { clip-path: inset(0 100% 0 0); transition: clip-path 280ms cubic-bezier(.2,.7,.2,1); }
+.group:hover .rm, .group:focus-visible .rm, .group:focus-within .rm, .group:active .rm { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .rm { transition: none; } }

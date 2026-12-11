@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { GlitchText } from "@/components/common/GlitchText";
 import { Wordmark } from "@/components/common/Logo";
-import { PRODUCTS } from "@/data/products";
+import { PRODUCTS } from "@/lib/products";
 import { useI18n } from "@/lib/i18n";
 
 export function Footer() {
@@ -26,6 +26,7 @@ export function Footer() {
           <ul className="space-y-2.5">
             <li><Link className={a} href="/#platform">{t("nav.platform")}</Link></li>
             <li><Link className={a} href="/#company">{t("nav.company")}</Link></li>
+            <li><Link className={a} href="/principles">{t("nav.principles")}</Link></li>
             <li><Link className={a} href="/app">{t("nav.openApp")}</Link></li>
             <li><a className={a} href="mailto:hello@naro.example">{t("home.cta2")}</a></li>
           </ul>

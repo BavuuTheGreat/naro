@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Frame } from "@/components/common/Frame";
-import type { ProductSlug } from "@/data/products";
+import { IncidentMapMock } from "@/components/landing/SurveillanceMocks";
+import type { ProductSlug } from "@/lib/products";
 
 const MONO = "var(--font-jbmono), monospace";
 
@@ -57,33 +58,24 @@ function MiningMock() {
   );
 }
 
-function SurveillanceMock() {
-  const cams = [
-    { id: "CAM-014", box: [34, 38, 22, 40], tag: "PERSON 0.93", crit: false },
-    { id: "CAM-027", box: [52, 52, 34, 20], tag: "VEHICLE 0.97", crit: false },
-    { id: "CAM-031", box: [22, 30, 26, 48], tag: "CROWD 0.81", crit: true },
-    { id: "CAM-008", box: [58, 34, 20, 34], tag: "PERSON 0.88", crit: false },
-  ];
+function NuurMock() {
+  const level = [62, 60, 61, 57, 55, 56, 52, 50, 51, 47, 45, 43];
+  const pm = [34, 41, 38, 52, 47, 63, 71, 58, 66, 84, 61, 49];
+  const pts = level.map((v, i) => `${8 + i * 22},${58 - (v - 40) * 1.7}`).join(" ");
   return (
-    <Frame tag="CAMERA NETWORK / 4 OF 312" status={<Live />}>
-      <div className="grid grid-cols-2 gap-px bg-line">
-        {cams.map((c, i) => (
-          <div key={c.id} className="relative aspect-[16/10] overflow-hidden bg-bg">
-            <svg viewBox="0 0 100 75" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
-              {/* perspective floor lines */}
-              {[-20, 0, 20, 40, 60, 80, 100, 120].map((x) => <line key={x} x1={50 + (x - 50) * 0.15} y1="30" x2={x} y2="75" stroke="#fff" strokeOpacity="0.07" strokeWidth="0.3" />)}
-              {[34, 40, 49, 61].map((y) => <line key={y} x1="0" y1={y} x2="100" y2={y} stroke="#fff" strokeOpacity="0.06" strokeWidth="0.3" />)}
-              <rect x="6" y="14" width="18" height="16" fill="#fff" fillOpacity="0.04" /><rect x="74" y="10" width="20" height="20" fill="#fff" fillOpacity="0.035" />
-              <g className="sv-bob" style={{ animationDelay: `${i * -1.4}s` }}>
-                <rect x={c.box[0]} y={c.box[1]} width={c.box[2]} height={c.box[3]} fill="none" stroke={c.crit ? "var(--accent)" : "#3fb67a"} strokeWidth="0.7" />
-                <rect x={c.box[0]} y={c.box[1] - 5.5} width={c.tag.length * 2.55 + 3} height="5.5" fill={c.crit ? "var(--accent)" : "#3fb67a"} />
-                <text x={c.box[0] + 1.5} y={c.box[1] - 1.5} fontSize="3.4" fill="#0a0a0b" fontFamily={MONO}>{c.tag}</text>
-              </g>
-            </svg>
-            <span className="absolute left-1.5 top-1.5 font-mono text-[9px] tracking-[0.06em] text-fg/80">{c.id}</span>
-            <span className="absolute right-1.5 top-1.5 flex items-center gap-1 font-mono text-[9px] text-crit"><i className="live-dot size-1 rounded-full bg-crit" />REC</span>
-          </div>
-        ))}
+    <Frame tag="NUUR / SENSORS / OYU WELL 3" status={<Live label="PREVIEW" />}>
+      <div className="p-3">
+        <svg viewBox="0 0 264 150" className="w-full" aria-hidden>
+          <text x="8" y="9" fontSize="7.5" fill="#8b8b94" fontFamily={MONO} letterSpacing="0.8">WATER LEVEL / M BELOW SURFACE</text>
+          <path d="M8 22H256M8 40H256M8 58H256" stroke="#fff" strokeOpacity="0.06" />
+          <polyline points={pts} fill="none" stroke="#ededed" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx={8 + 11 * 22} cy={58 - (43 - 40) * 1.7} r="2.6" fill="var(--accent)" />
+          <text x="8" y="86" fontSize="7.5" fill="#8b8b94" fontFamily={MONO} letterSpacing="0.8">DUST PM10 / UG PER M3, 500 M FROM PIT</text>
+          <line x1="8" y1="104" x2="256" y2="104" stroke="var(--accent)" strokeDasharray="2 3" strokeOpacity="0.7" />
+          {pm.map((v, i) => <rect key={i} x={8 + i * 22} y={140 - v * 0.55} width="14" height={v * 0.55} fill={v > 70 ? "var(--accent)" : "#ededed"} fillOpacity={v > 70 ? 0.95 : 0.4} />)}
+          <text x="256" y="100" textAnchor="end" fontSize="7" fill="var(--accent)" fontFamily={MONO} letterSpacing="0.6">LIMIT 70</text>
+        </svg>
+        <p className="tnum mt-1 flex justify-between border-t border-line pt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-dim"><span>LEVEL 22.4 M</span><span>PM10 49 / 1 EXCEEDANCE</span></p>
       </div>
     </Frame>
   );
@@ -162,11 +154,12 @@ function BorderMock() {
 export function ProductMock({ slug }: { slug: ProductSlug }) {
   return (
     <div aria-hidden>
-      {slug === "mining" && <MiningMock />}
-      {slug === "surveillance" && <SurveillanceMock />}
-      {slug === "traffic" && <TrafficMock />}
-      {slug === "emergency" && <EmergencyMock />}
-      {slug === "border" && <BorderMock />}
+      {slug === "ovoo" && <MiningMock />}
+      {slug === "nuur" && <NuurMock />}
+      {slug === "khiimori" && <EmergencyMock />}
+      {slug === "gol" && <TrafficMock />}
+      {slug === "ortoo" && <BorderMock />}
+      {slug === "sakhius" && <IncidentMapMock />}
     </div>
   );
 }

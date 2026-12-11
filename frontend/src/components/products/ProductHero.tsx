@@ -8,11 +8,12 @@ import { StatusBadge } from "@/components/landing/Products";
 import { ProductMock } from "@/components/landing/ProductMocks";
 import { Photo } from "@/components/common/Photo";
 import { buttonVariants } from "@/components/ui/button";
-import type { Product } from "@/data/products";
-import { PRODUCT_IMAGES } from "@/lib/product-images";
+import type { Product } from "@/lib/products";
+import { ProductWordmark } from "@/components/common/ProductWordmark";
+import { PRODUCT_IMAGES } from "@/lib/products";
 import { useI18n, type Key } from "@/lib/i18n";
 
-export function ProductHero({ product, eyebrow, title, sub, cta, ctaHref }: { product: Product; eyebrow: string; title: string; sub: string; cta: string; ctaHref: string }) {
+export function ProductHero({ product, title, sub, cta, ctaHref, ctaSecondary }: { product: Product; title: string; sub: string; cta: string; ctaHref: string; ctaSecondary?: { label: string; href: string } }) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
   const rise = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3, ease: "easeOut" as const, delay: d } });
@@ -27,14 +28,15 @@ export function ProductHero({ product, eyebrow, title, sub, cta, ctaHref }: { pr
           <motion.div {...rise(0)} className="flex flex-wrap items-center gap-3">
             <Link href="/#products" className="label-mono transition-colors hover:text-fg">{t("nav.products")}</Link>
             <span className="eyebrow-rule" aria-hidden />
-            <span className="label-mono text-accent">{product.n} / {eyebrow}</span>
-            <StatusBadge live={product.live} />
+            <span className="label-mono text-accent">{product.n}</span>
+            <StatusBadge status={product.status} />
           </motion.div>
-          <motion.h1 {...rise(0.06)} className="display-xl mt-7 text-[44px] sm:text-[60px] lg:text-[68px]"><GlitchText>{title}</GlitchText></motion.h1>
+          <motion.div {...rise(0.03)} className="mt-7"><ProductWordmark brand={product} size="lg" meaning /></motion.div>
+          <motion.h1 {...rise(0.06)} className="display-xl mt-8 text-[36px] sm:text-[48px] lg:text-[56px]"><GlitchText>{title}</GlitchText></motion.h1>
           <motion.p {...rise(0.12)} className="mt-6 max-w-[34rem] text-[16.5px] leading-relaxed text-muted">{sub}</motion.p>
           <motion.div {...rise(0.18)} className="mt-9 flex flex-wrap gap-3">
             <Link href={ctaHref} className={buttonVariants({ size: "lg" })}>{cta} <ArrowRight /></Link>
-            {product.live && <a href="mailto:hello@naro.example" className={buttonVariants({ variant: "outline", size: "lg" })}>{t("home.cta2")}</a>}
+            {ctaSecondary ? <Link href={ctaSecondary.href} className={buttonVariants({ variant: "outline", size: "lg" })}>{ctaSecondary.label}</Link> : product.live && <a href="mailto:hello@naro.example" className={buttonVariants({ variant: "outline", size: "lg" })}>{t("home.cta2")}</a>}
           </motion.div>
         </div>
         <motion.div {...rise(0.2)} className="col-span-12 lg:col-span-6">

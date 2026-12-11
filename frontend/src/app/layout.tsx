@@ -8,8 +8,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic"], 
 const jbmono = JetBrains_Mono({ variable: "--font-jbmono", subsets: ["latin", "cyrillic"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Naro — operational data platform for Mongolia",
-  description: "One platform for Mongolia's operations: data integration, ontology, AI and audit under products for mining, public safety, traffic, emergency response and borders. Data stays in-country.",
+  title: "Naro — public-good data platform for Mongolia",
+  description: "Software for the public good: humans decide, every access has a purpose and a record, and data stays in Mongolia. Products for mining safety, environment, emergency response, public services, trade and public safety.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

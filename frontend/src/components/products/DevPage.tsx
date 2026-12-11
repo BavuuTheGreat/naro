@@ -5,8 +5,8 @@ import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { ImageBand } from "@/components/common/ImageBand";
 import { Nav } from "@/components/landing/Nav";
-import type { Product } from "@/data/products";
-import { PRODUCT_IMAGES } from "@/lib/product-images";
+import type { Product } from "@/lib/products";
+import { PRODUCT_IMAGES } from "@/lib/products";
 import { useI18n } from "@/lib/i18n";
 import { Cta, ProductHero } from "./ProductHero";
 
@@ -17,7 +17,7 @@ export function DevPage({ product }: { product: Product }) {
     <>
       <Nav />
       <main>
-        <ProductHero product={product} eyebrow={t(product.tag)} title={product.name} sub={t(product.desc)} cta={t("home.cta2")} ctaHref="mailto:hello@naro.example" />
+        <ProductHero product={product} title={t(product.tag)} sub={t(product.desc)} cta={t("home.cta2")} ctaHref="mailto:hello@naro.example" />
         <section className="border-b border-line">
           <div className="mx-auto max-w-[1280px] px-5 py-24 md:px-8 md:py-28">
             <Reveal><SectionLabel n="01">{t("prod.caps")}</SectionLabel></Reveal>
@@ -31,7 +31,7 @@ export function DevPage({ product }: { product: Product }) {
             <p className="label-mono mt-8 max-w-xl normal-case tracking-[0.04em]">{t("prod.devNote")}</p>
           </div>
         </section>
-        <ImageBand src={PRODUCT_IMAGES[product.slug][1]} label={`${product.n} / ${product.name}`} title={t(product.tag)} meta={t("status.dev")} />
+        <ImageBand src={PRODUCT_IMAGES[product.slug][1]} label={`${product.n} / ${product.name.toUpperCase()}`} title={t(product.tag)} meta={t("status.dev")} />
         <Cta title="cta2.title" sub="cta2.sub" label={t("home.cta2")} href="mailto:hello@naro.example" />
       </main>
       <Footer />

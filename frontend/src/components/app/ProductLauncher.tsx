@@ -12,11 +12,12 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const BLURB: Record<string, [string, string]> = {
-  mining: ["Coal export chain of custody: trucks, weighbridges, lots, customs, payments.", "Нүүрсний экспортын хяналт: ачаа, жин, лот, гааль, төлбөр."],
-  surveillance: ["Public safety: city operations, camera wall, incidents, investigations, rural distress.", "Нийтийн аюулгүй байдал: хотын үйл ажиллагаа, камер, хэрэг, мөрдөн шалгах, хөдөөгийн аврал."],
-  traffic: ["Corridor flow and crash response.", "Замын урсгал ба ослын хариу."],
-  emergency: ["Unified call-taking and dispatch.", "Нэгдсэн дуудлага ба илгээлт."],
-  border: ["Crossing queues and inspections.", "Хилийн дараалал ба хяналт."],
+  mining: ["Mining safety and operations: trucks, weighbridges, lots, customs, payments.", "Уурхайн аюулгүй байдал, үйл ажиллагаа: ачаа, жин, лот, гааль, төлбөр."],
+  surveillance: ["Public safety under oversight: purpose before access, risk by place, case-based access, rural distress.", "Хяналтын дор нийтийн аюулгүй байдал: хандахаас өмнө зорилго, газраар эрсдэл, хэрэгт суурилсан хандалт, хөдөөгийн аврал."],
+  nuur: ["Water levels and dust readings near mines.", "Уурхайн ойролцоох усны түвшин, тоосжилт."],
+  traffic: ["Corridor flow and public services.", "Замын урсгал ба нийтийн үйлчилгээ."],
+  emergency: ["Emergency and disaster response, dzud and blizzards.", "Яаралтай тусламж, зуд шуурганы хариу арга хэмжээ."],
+  border: ["Trade and customs compliance.", "Худалдаа ба гаалийн нийцэл."],
 };
 
 export function ProductLauncher() {
@@ -41,7 +42,7 @@ export function ProductLauncher() {
                   <Icon className={cn("size-5", live ? "text-accent" : "text-dim")} aria-hidden />
                   {live ? <ArrowUpRight className="size-4 text-dim transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden /> : <span className="label-mono text-[10px]">{ts("p.dev")}</span>}
                 </div>
-                <h2 className="mt-8 text-[17px] font-medium tracking-[-0.02em]">{ts(p.k as SKey)}</h2>
+                <h2 className="mt-8 text-[17px] font-medium tracking-[-0.02em]">{ts(p.k as SKey)}{"note" in p && <span className="label-mono ml-3 text-[10px]">{ts(p.note)}</span>}</h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-muted"><LangText pair={BLURB[p.id]} /></p>
               </>
             );
