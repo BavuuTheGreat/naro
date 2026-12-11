@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ---- Naro design tokens (defined once) ---- */
+:root {
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #17171a;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #ededed;
+  --muted: #a1a1aa;
+  --dim: #8b8b94; /* AA on bg + surface */
+  --accent: #d9822b; /* copper: state + emphasis only */
+  --accent-ink: #0a0a0b;
+  --ok: #3fb67a;
+  --warn: #e3c04a;
+  --crit: #ef5f55;
+
+  /* shadcn aliases -> Naro tokens */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted-foreground: var(--muted);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--accent);
+  --destructive: var(--crit);
+  --radius: 4px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-crit: var(--crit);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+* { border-color: var(--line); }
+
+html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgb(217 130 43 / 0.35); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.display { letter-spacing: -0.035em; line-height: 1.02; font-weight: 600; }
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.grid-bg {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+/* crosshair corner marks */
+.ticks { position: relative; }
+.ticks::before, .ticks::after {
+  content: ""; position: absolute; width: 9px; height: 9px; pointer-events: none;
+  border: 1px solid var(--line-strong);
+}
+.ticks::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.ticks::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.live-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+.maplibregl-ctrl-attrib { background: transparent !important; font-family: var(--font-mono); font-size: 10px; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a { color: var(--dim) !important; }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface) !important; }
+.maplibregl-ctrl-group { background: var(--surface) !important; border: 1px solid var(--line-strong); border-radius: 2px !important; box-shadow: none !important; }
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--line-strong) !important; }
+.maplibregl-ctrl-icon { filter: invert(1) brightness(.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes dash-flow { to { stroke-dashoffset: -48; } }
+.hero-dash { animation: dash-flow 6s linear infinite; }
+@keyframes node-pulse { 0%,100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
+.hero-pulse { transform-box: fill-box; transform-origin: center; animation: node-pulse 3.2s ease-in-out infinite; }
+
+/* ---- marketing visual system (additive) ---- */
+.display-xl { letter-spacing: -0.045em; line-height: 0.97; font-weight: 600; }
+.eyebrow-rule { display: inline-block; width: 28px; height: 1px; background: var(--line-strong); }
+/* all four corner crosshair marks via child spans: <i class="cx tl"> */
+.cx { position: absolute; width: 9px; height: 9px; pointer-events: none; border: 0 solid var(--line-strong); }
+.cx.tl { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
+.cx.tr { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; }
+.cx.bl { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
+.cx.br { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
+.hover-line { transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+.hover-line:hover { border-color: var(--line-strong); background-color: var(--surface); }
+
+@keyframes flow-x { from { transform: translateX(-10%); opacity: 0 } 15% { opacity: 1 } 85% { opacity: 1 } to { transform: translateX(110%); opacity: 0 } }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes ping { 0% { transform: scale(.4); opacity: .9 } 100% { transform: scale(2.4); opacity: 0 } }
+@keyframes bob { 0%,100% { transform: translate(0,0) } 50% { transform: translate(6px,-3px) } }
+@keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .2 } }
+.sv-fill { transform-box: fill-box; transform-origin: center; }
+.sv-ping { transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite; }
+.sv-sweep { transform-box: view-box; transform-origin: 50% 50%; animation: sweep 7s linear infinite; }
+.sv-bob { animation: bob 6s ease-in-out infinite; }
+
+/* ---- surveillance (additive) ---- */
+@keyframes graph-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+.graph-in { transform-box: fill-box; transform-origin: center; animation: graph-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes row-flash { from { background-color: rgb(217 130 43 / 0.16); } to { background-color: transparent; } }
+.row-flash { animation: row-flash 1.6s ease-out; }

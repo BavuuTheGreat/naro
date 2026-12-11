@@ -1,0 +1,76 @@
+// End-to-end check of the surveillance flows. Usage: node scripts/flow-surv.mjs [baseUrl]
+import { chromium } from "playwright";
+
+const base = process.argv[2] ?? "http://localhost:5192";
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+const errors = [];
+page.on("console", (m) => { if (m.type() === "error" || (m.type() === "warning" && !m.text().includes("GL Driver"))) errors.push(m.text()); });
+page.on("pageerror", (e) => errors.push("pageerror " + e.message));
+const ok = (c, msg) => console.log(`${c ? "PASS" : "FAIL"} ${msg}`);
+const nav = async (name) => { await page.getByRole("link", { name, exact: true }).click(); await page.waitForTimeout(600); };
+
+await page.goto(base + "/app/surveillance/incidents", { waitUntil: "load" });
+await page.waitForTimeout(1500);
+await page.getByRole("button", { name: /Dispatch/ }).first().click();
+const submit = page.getByRole("button", { name: "Dispatch" }).last();
+ok(await submit.isDisabled(), "dispatch blocked without reason");
+await page.locator("textarea").fill("Closest unit to the scene");
+await submit.click();
+await page.waitForTimeout(900);
+ok((await page.locator("main").innerText()).toLowerCase().includes("closest unit to the scene"), "timeline shows dispatch reason");
+await nav("Audit log");
+ok((await page.locator("tbody tr").first().innerText()).includes("Closest unit to the scene"), "audit row written for dispatch");
+await page.waitForTimeout(5000);
+await nav("Incidents");
+const chips = await page.locator("main").innerText();
+ok(/on scene|dispatched/i.test(chips), "incident advanced past 'new' live");
+
+await nav("Rural distress");
+await page.waitForTimeout(800);
+await page.getByRole("button", { name: /Assign/ }).first().click();
+await page.locator("textarea").fill("Closest base to beacon");
+await page.getByRole("button", { name: "Assign" }).last().click();
+await page.waitForTimeout(6000);
+await page.screenshot({ path: "screenshots/surv-rural-assigned.png" });
+ok((await page.locator("main").innerText()).includes("en route"), "rescue unit en route");
+
+await nav("Investigation");
+await page.getByRole("button", { name: "Enter a case id" }).click();
+await page.locator("input").first().fill("CASE-0000");
+await page.locator("textarea").fill("Testing wrong id handling");
+await page.getByRole("button", { name: "Open case" }).last().click();
+ok(await page.getByText(/No access to CASE-0000/).isVisible(), "wrong case id denied + message");
+await page.locator("input").first().fill("case-2057");
+await page.getByRole("button", { name: "Open case" }).last().click();
+await page.waitForTimeout(2200);
+ok(await page.getByText("CASE-2057").first().isVisible(), "case opened with valid id");
+await page.locator("[data-node]").first().click();
+await page.waitForTimeout(500);
+const before = await page.locator("main").innerText();
+await page.getByRole("button", { name: /Reveal/ }).click();
+await page.locator("textarea").fill("Warrant 5521 service, ticket 7790");
+await page.getByRole("button", { name: "Reveal" }).last().click();
+await page.waitForTimeout(600);
+const after = await page.locator("main").innerText();
+ok(/Person #[0-9A-F]{3}/.test(before) && /Ganzorig|Oyunaa|Munkhbat/.test(after), "reveal swaps alias for real name");
+await page.screenshot({ path: "screenshots/surv-investigation-revealed.png" });
+await nav("Audit log");
+const rows = await page.locator("tbody").innerText();
+ok(/Identity revealed/i.test(rows) && /Case denied/i.test(rows) && /Rescue assigned/i.test(rows), "audit lists reveal, denied, rescue assign");
+ok(!/Ganzorig Tseveen|Oyunaa Bayar|Munkhbat Lkhagva/.test(rows.split("Warrant 5521 service, ticket 7790")[0] ?? ""), "audit never prints revealed real names");
+await page.screenshot({ path: "screenshots/surv-audit-after.png" });
+
+const t1 = await page.locator("time").innerText();
+await page.getByRole("button", { name: /Pause/ }).click();
+await page.waitForTimeout(3500);
+const t2 = await page.locator("time").innerText();
+await page.waitForTimeout(3500);
+ok(t2 === (await page.locator("time").innerText()), "pause freezes the sim clock");
+await page.getByRole("button", { name: "MN" }).click();
+await nav("Үйл ажиллагаа");
+await page.waitForTimeout(1500);
+await page.screenshot({ path: "screenshots/surv-overview-mn.png" });
+ok((await page.locator("aside").innerText()).includes("Камерын хана"), "MN nav labels");
+console.log(errors.length ? "CONSOLE:\n" + errors.join("\n") : "no console errors");
+await browser.close();
