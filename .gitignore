@@ -1,0 +1,13 @@
+node_modules/
+.next/
+build/
+.gradle/
+__pycache__/
+.venv/
+*.pyc
+spark-warehouse/
+metastore_db/
+.env*
+/tmp/
+.superpowers/
+.DS_Store
