@@ -65,7 +65,7 @@ export function GlitchText({ children, as = "span", className, delay = 0 }: { ch
               <span key={i} className="gt-slot">
                 <span className="invisible">{cs[doneLen + i]}</span>
                 <span className="gt-hot">{g}</span>
-                {i === hot.length - 1 && <i className="gt-cursor" />}
+                {i === 0 && <i className="gt-cursor" />}
               </span>
             ))}
             <span className="invisible">{cs.slice(doneLen + hot.length).join("")}</span>

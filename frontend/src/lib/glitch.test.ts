@@ -7,7 +7,7 @@ describe("glitch scheduler", () => {
   it("starts with nothing resolved and a scrambled window", () => {
     const f = frame("Every tonne", 0, seeded());
     expect(f.done).toBe("");
-    expect(f.hot).toHaveLength(4);
+    expect(f.hot).toHaveLength(2);
     expect(f.finished).toBe(false);
   });
   it("resolves left to right, monotonically", () => {
@@ -31,7 +31,7 @@ describe("glitch scheduler", () => {
   it("keeps spaces and only draws from the glyph pool", () => {
     const f = frame("a b c d e f", 0, seeded(), { hot: 11 });
     expect(f.hot).toHaveLength(11);
-    for (const [i, c] of Array.from(f.hot).entries()) { if (i % 2) expect(c).toBe(" "); else expect(GLYPHS).toContain(c); }
+    for (const [i, c] of Array.from(f.hot).entries()) { if (i % 2) expect(c).toBe(" "); else { expect(GLYPHS).toContain(c.toUpperCase()); if (/\p{L}/u.test(c)) expect(c).toBe(c.toLowerCase()); } } // lowercase source -> lowercase glyph
   });
   it("long text finishes in bounded ticks", () => {
     expect(totalTicks("x".repeat(300)) * TICK_MS).toBeLessThanOrEqual(2600); // paced, but capped ~2.6s
