@@ -154,7 +154,7 @@ body {
 
 /* ---- glitch text ---- */
 .gt-slot { position: relative; }
-.gt-hot { position: absolute; inset: 0; overflow: hidden; color: currentColor; opacity: .45; }
+.gt-hot { position: absolute; inset: 0; overflow: hidden; line-height: normal; color: currentColor; opacity: .45; } /* line-height normal: glyph baseline = covered letter baseline */
 .gt-cursor { position: absolute; left: 100%; top: .15em; width: 2px; height: .8em; margin-left: 2px; background: currentColor; opacity: .6; }
 
 .nav-link { position: relative; padding: 18px 0; }
