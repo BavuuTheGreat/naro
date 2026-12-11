@@ -1,4 +1,5 @@
 import { Footer } from "@/components/common/Footer";
+import { HomeBand } from "@/components/landing/HomeBand";
 import { Closing } from "@/components/landing/Closing";
 import { Company } from "@/components/landing/Company";
 import { Hero } from "@/components/landing/Hero";
@@ -14,6 +15,7 @@ export default function Home() {
       <main>
         <Hero />
         <Platform />
+        <HomeBand />
         <Products />
         <Trust />
         <Company />

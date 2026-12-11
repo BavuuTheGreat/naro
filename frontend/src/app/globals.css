@@ -151,3 +151,26 @@ body {
 .graph-in { transform-box: fill-box; transform-origin: center; animation: graph-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @keyframes row-flash { from { background-color: rgb(217 130 43 / 0.16); } to { background-color: transparent; } }
 .row-flash { animation: row-flash 1.6s ease-out; }
+
+/* ---- glitch text ---- */
+.gt-overlay { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gt-hot { display: inline-block; color: var(--accent); animation: gt-jit 90ms steps(2) infinite; }
+.gt-cursor { display: inline-block; width: .55em; height: .9em; margin-left: 1px; vertical-align: -0.08em; background: var(--accent); animation: gt-blink 420ms steps(1) infinite; }
+@keyframes gt-jit { 0% { transform: translate(0, 0); opacity: 1 } 33% { transform: translate(1px, -1px); opacity: .7 } 66% { transform: translate(-1px, 1px); opacity: 1 } 100% { transform: translate(0, 0); opacity: .8 } }
+@keyframes gt-blink { 50% { opacity: 0 } }
+
+.nav-link { position: relative; padding: 18px 0; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 12px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 200ms ease-out; }
+.nav-link:hover::after, .nav-link:focus-visible::after { transform: scaleX(1); }
+
+/* ---- photo system: one graded family (desaturated, warm copper duotone, grain, vignette) ---- */
+.photo { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #0c0b0a; }
+.photo img { object-fit: cover; filter: grayscale(.82) contrast(1.12) brightness(1.0) sepia(.16); }
+.photo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, rgb(217 130 43 / .30), rgb(10 10 11 / .35)); mix-blend-mode: soft-light; pointer-events: none; }
+.photo::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.photo-fade-b { background: linear-gradient(to top, var(--bg) 0%, rgb(10 10 11 / .55) 38%, transparent 78%); }
+/* hover/focus reveal: clip-path wipe + slight settle-scale; static on touch */
+.rp { clip-path: inset(0 100% 0 0); transform: scale(1.06); transition: clip-path 280ms cubic-bezier(.2,.7,.2,1), transform 420ms ease-out; }
+.group:hover .rp, .group:focus-visible .rp, .group:focus-within .rp, .rp[data-on="true"] { clip-path: inset(0 0 0 0); transform: scale(1); }
+@media (hover: none) { .rp { clip-path: inset(0); transform: none; } }

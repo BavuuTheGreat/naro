@@ -2,6 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 import { AlertTriangle, Check, Minus } from "lucide-react";
+import { GlitchText } from "@/components/common/GlitchText";
 import { Reveal } from "@/components/common/Reveal";
 import { ReasoningTrace } from "@/components/common/ReasoningTrace";
 import { SectionLabel } from "@/components/common/SectionLabel";
@@ -133,7 +134,7 @@ export function Capabilities() {
           <Reveal key={r.n} className="grid grid-cols-12 items-center gap-y-10 py-20 md:gap-x-10 md:py-28">
             <div className={cn("col-span-12 md:col-span-5", i % 2 && "md:order-2 md:col-start-8")}>
               <SectionLabel n={r.n}>{r.tag}</SectionLabel>
-              <h2 className="display mt-5 text-[32px] md:text-[40px]">{t(r.title)}</h2>
+              <h2 className="display mt-5 text-[32px] md:text-[40px]"><GlitchText>{t(r.title)}</GlitchText></h2>
               <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">{t(r.body)}</p>
               <p className="label-mono mt-6 flex items-center gap-2"><Minus className="size-3" aria-hidden />Illustrative data</p>
             </div>

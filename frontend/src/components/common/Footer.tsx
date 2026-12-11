@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { GlitchText } from "@/components/common/GlitchText";
 import { Wordmark } from "@/components/common/Logo";
 import { PRODUCTS } from "@/data/products";
 import { useI18n } from "@/lib/i18n";
@@ -29,6 +30,9 @@ export function Footer() {
             <li><a className={a} href="mailto:hello@naro.example">{t("home.cta2")}</a></li>
           </ul>
         </div>
+      </div>
+      <div className="overflow-hidden border-t border-line" aria-hidden>
+        <p className="display-xl mx-auto max-w-[1280px] select-none px-5 text-[28vw] leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_var(--line-strong)] md:px-8 md:text-[19rem]"><GlitchText>NARO</GlitchText></p>
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-5 py-5 md:flex-row md:justify-between md:px-8">

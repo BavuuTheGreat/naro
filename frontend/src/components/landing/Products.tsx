@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { GlitchText } from "@/components/common/GlitchText";
+import { Photo } from "@/components/common/Photo";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { PRODUCTS, type Product } from "@/data/products";
+import { PRODUCT_IMAGES } from "@/lib/product-images";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { ProductMock } from "./ProductMocks";
@@ -27,7 +30,10 @@ function Card({ p, i, big }: { p: Product; i: number; big: boolean }) {
           <span className="font-mono text-[13px] tracking-[0.08em] text-accent">{p.n}</span>
           <StatusBadge live={p.live} />
         </div>
-        <div className={cn("mt-6 transition-opacity duration-200 group-hover:opacity-100", p.live ? "opacity-95" : "opacity-80")}><ProductMock slug={p.slug} /></div>
+        <div className="relative mt-6 overflow-hidden border border-line">
+          <div className={cn("transition-opacity duration-200", p.live ? "opacity-95" : "opacity-80")}><ProductMock slug={p.slug} /></div>
+          <Photo src={PRODUCT_IMAGES[p.slug][0]} sizes="(min-width: 768px) 40vw, 100vw" className="rp"><span className="label-mono absolute bottom-2 left-3 z-[4] text-fg/90">{p.n} / {p.name.replace("Naro ", "")}</span></Photo>
+        </div>
         <h3 className="mt-7 text-[26px] font-semibold tracking-[-0.03em]">{p.name}</h3>
         <p className="label-mono mt-2 normal-case tracking-[0.04em]">{t(p.tag)}</p>
         <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-muted">{t(p.desc)}</p>
@@ -45,7 +51,7 @@ export function Products() {
         <Reveal className="grid grid-cols-12 gap-y-6 md:gap-x-10">
           <div className="col-span-12 md:col-span-7">
             <SectionLabel n="02">{t("prods.label")}</SectionLabel>
-            <h2 className="display-xl mt-6 text-[36px] md:text-[56px]">{t("prods.title")}</h2>
+            <h2 className="display-xl mt-6 text-[36px] md:text-[56px]"><GlitchText>{t("prods.title")}</GlitchText></h2>
           </div>
           <p className="col-span-12 max-w-md self-end text-[15.5px] leading-relaxed text-muted md:col-span-4 md:col-start-9">{t("prods.sub")}</p>
         </Reveal>

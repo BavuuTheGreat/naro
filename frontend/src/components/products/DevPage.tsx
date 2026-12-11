@@ -3,8 +3,10 @@
 import { Footer } from "@/components/common/Footer";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
+import { ImageBand } from "@/components/common/ImageBand";
 import { Nav } from "@/components/landing/Nav";
 import type { Product } from "@/data/products";
+import { PRODUCT_IMAGES } from "@/lib/product-images";
 import { useI18n } from "@/lib/i18n";
 import { Cta, ProductHero } from "./ProductHero";
 
@@ -29,6 +31,7 @@ export function DevPage({ product }: { product: Product }) {
             <p className="label-mono mt-8 max-w-xl normal-case tracking-[0.04em]">{t("prod.devNote")}</p>
           </div>
         </section>
+        <ImageBand src={PRODUCT_IMAGES[product.slug][1]} label={`${product.n} / ${product.name}`} title={t(product.tag)} meta={t("status.dev")} />
         <Cta title="cta2.title" sub="cta2.sub" label={t("home.cta2")} href="mailto:hello@naro.example" />
       </main>
       <Footer />

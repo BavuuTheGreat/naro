@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { GlitchText } from "@/components/common/GlitchText";
 import { StatusBadge } from "@/components/landing/Products";
 import { ProductMock } from "@/components/landing/ProductMocks";
+import { Photo } from "@/components/common/Photo";
 import { buttonVariants } from "@/components/ui/button";
 import type { Product } from "@/data/products";
+import { PRODUCT_IMAGES } from "@/lib/product-images";
 import { useI18n, type Key } from "@/lib/i18n";
 
 export function ProductHero({ product, eyebrow, title, sub, cta, ctaHref }: { product: Product; eyebrow: string; title: string; sub: string; cta: string; ctaHref: string }) {
@@ -15,8 +18,11 @@ export function ProductHero({ product, eyebrow, title, sub, cta, ctaHref }: { pr
   const rise = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3, ease: "easeOut" as const, delay: d } });
   return (
     <section className="relative overflow-hidden border-b border-line">
-      <div className="grid-bg absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_80%_40%,black,transparent_70%)]" aria-hidden />
-      <div className="relative mx-auto grid max-w-[1280px] grid-cols-12 items-center gap-y-12 px-5 pb-20 pt-14 md:gap-x-12 md:px-8 md:pb-28 md:pt-20">
+      <Photo src={PRODUCT_IMAGES[product.slug][0]} priority className="opacity-80" />
+      <div className="absolute inset-0 z-[3] bg-[linear-gradient(to_right,var(--bg)_6%,rgb(10_10_11/.45)_55%,rgb(10_10_11/.1))]" aria-hidden />
+      <div className="photo-fade-b absolute inset-0 z-[3]" aria-hidden />
+      <div className="grid-bg absolute inset-0 z-[3] opacity-20 [mask-image:radial-gradient(ellipse_at_80%_40%,black,transparent_70%)]" aria-hidden />
+      <div className="relative z-[4] mx-auto grid max-w-[1280px] grid-cols-12 items-center gap-y-12 px-5 pb-20 pt-14 md:gap-x-12 md:px-8 md:pb-32 md:pt-28">
         <div className="col-span-12 lg:col-span-6">
           <motion.div {...rise(0)} className="flex flex-wrap items-center gap-3">
             <Link href="/#products" className="label-mono transition-colors hover:text-fg">{t("nav.products")}</Link>
@@ -24,7 +30,7 @@ export function ProductHero({ product, eyebrow, title, sub, cta, ctaHref }: { pr
             <span className="label-mono text-accent">{product.n} / {eyebrow}</span>
             <StatusBadge live={product.live} />
           </motion.div>
-          <motion.h1 {...rise(0.06)} className="display-xl mt-7 text-[44px] sm:text-[60px] lg:text-[68px]">{title}</motion.h1>
+          <motion.h1 {...rise(0.06)} className="display-xl mt-7 text-[44px] sm:text-[60px] lg:text-[68px]"><GlitchText>{title}</GlitchText></motion.h1>
           <motion.p {...rise(0.12)} className="mt-6 max-w-[34rem] text-[16.5px] leading-relaxed text-muted">{sub}</motion.p>
           <motion.div {...rise(0.18)} className="mt-9 flex flex-wrap gap-3">
             <Link href={ctaHref} className={buttonVariants({ size: "lg" })}>{cta} <ArrowRight /></Link>
@@ -44,7 +50,7 @@ export function Cta({ title, sub, label, href }: { title: Key; sub: Key; label: 
   return (
     <section className="relative overflow-hidden border-b border-line">
       <div className="mx-auto max-w-[1280px] px-5 py-24 md:px-8 md:py-28">
-        <h2 className="display-xl max-w-3xl text-[36px] md:text-[56px]">{t(title)}</h2>
+        <h2 className="display-xl max-w-3xl text-[36px] md:text-[56px]"><GlitchText>{t(title)}</GlitchText></h2>
         <p className="mt-5 max-w-lg text-[16px] text-muted">{t(sub)}</p>
         <div className="mt-9 flex flex-wrap gap-3">
           <Link href={href} className={buttonVariants({ size: "lg" })}>{label} <ArrowRight /></Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { GlitchText } from "@/components/common/GlitchText";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, FolderSearch, Pause, PanelLeftClose, PanelLeftOpen, Play, ScrollText, Siren, Snowflake, Video, type LucideIcon } from "lucide-react";
@@ -55,7 +56,7 @@ function Chrome({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-line bg-bg/90 px-3 backdrop-blur-sm md:px-5">
-          <h1 className="text-[14px] font-medium tracking-[-0.01em]">{ts(cur.k)}</h1>
+          <h1 className="text-[14px] font-medium tracking-[-0.01em]"><GlitchText>{ts(cur.k)}</GlitchText></h1>
           <span className="label-mono hidden items-center gap-2 md:flex">
             <i className={cn("size-1.5", paused ? "bg-warn" : "live-dot bg-ok")} aria-hidden />{paused ? ts("s.paused") : ts("s.live")}
           </span>

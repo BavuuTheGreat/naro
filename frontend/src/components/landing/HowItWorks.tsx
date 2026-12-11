@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { GlitchText } from "@/components/common/GlitchText";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { useI18n, type Key } from "@/lib/i18n";
@@ -35,7 +36,7 @@ export function HowItWorks() {
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-8 md:py-28">
         <Reveal>
           <SectionLabel n="05">PIPELINE</SectionLabel>
-          <h2 className="display mt-5 max-w-2xl text-[32px] md:text-[44px]">{t("how.title")}</h2>
+          <h2 className="display mt-5 max-w-2xl text-[32px] md:text-[44px]"><GlitchText>{t("how.title")}</GlitchText></h2>
         </Reveal>
         <div className="mt-14 flex flex-col gap-4 md:flex-row md:gap-0">
           {STAGES.flatMap((s, i) => {

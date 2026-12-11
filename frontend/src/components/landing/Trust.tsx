@@ -1,6 +1,7 @@
 "use client";
 
 import { FileDown, Languages, ScrollText, ShieldCheck } from "lucide-react";
+import { GlitchText } from "@/components/common/GlitchText";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { useI18n, type Key } from "@/lib/i18n";
@@ -17,7 +18,7 @@ export function Trust() {
   return (
     <section id="principles" className="border-b border-line">
       <div className="mx-auto max-w-[1280px] px-5 py-24 md:px-8 md:py-32">
-        <Reveal><SectionLabel n="03">{t("trust.label")}</SectionLabel><h2 className="display-xl mt-6 max-w-3xl text-[36px] md:text-[56px]">{t("trust.title")}</h2></Reveal>
+        <Reveal><SectionLabel n="03">{t("trust.label")}</SectionLabel><h2 className="display-xl mt-6 max-w-3xl text-[36px] md:text-[56px]"><GlitchText>{t("trust.title")}</GlitchText></h2></Reveal>
         <ul className="mt-14 grid grid-cols-1 border-l border-t border-line sm:grid-cols-2 lg:grid-cols-4">
           {ITEMS.map((it, i) => (
             <Reveal key={it.t} delay={i * 0.06} className="border-b border-r border-line">

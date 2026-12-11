@@ -4,10 +4,12 @@ import { Footer } from "@/components/common/Footer";
 import { FeatureRow } from "@/components/common/FeatureRow";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
+import { ImageBand } from "@/components/common/ImageBand";
 import { Nav } from "@/components/landing/Nav";
 import { ProductMock } from "@/components/landing/ProductMocks";
 import { AuditMock, GraphMock, IncidentMapMock, RiskMock } from "@/components/landing/SurveillanceMocks";
 import { PRODUCTS } from "@/data/products";
+import { PRODUCT_IMAGES } from "@/lib/product-images";
 import { useI18n, type Key } from "@/lib/i18n";
 import { Cta, ProductHero } from "./ProductHero";
 
@@ -45,6 +47,7 @@ export function SurveillancePage() {
             </ul>
           </div>
         </section>
+        <ImageBand src={PRODUCT_IMAGES.surveillance[1]} label={`${P.n} / ${P.name}`} title={t(P.tag)} meta={t("status.live")} />
         <Cta title="surv.title" sub="surv.sub" label={t("surv.cta")} href="/app/surveillance" />
       </main>
       <Footer />

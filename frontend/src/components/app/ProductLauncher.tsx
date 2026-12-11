@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { GlitchText } from "@/components/common/GlitchText";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Wordmark } from "@/components/common/Logo";
@@ -29,7 +30,7 @@ export function ProductLauncher() {
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-12 md:px-6">
         <p className="label-mono">{ts("p.switch")}</p>
-        <h1 className="display mt-3 text-[34px] md:text-[44px]">{ts("p.pick")}</h1>
+        <h1 className="display mt-3 text-[34px] md:text-[44px]"><GlitchText>{ts("p.pick")}</GlitchText></h1>
         <ul className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {PRODUCTS.map((p, i) => {
             const Icon = p.icon;
