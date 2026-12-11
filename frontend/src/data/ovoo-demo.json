@@ -1,0 +1,1749 @@
+{
+ "sites": [
+  {
+   "siteId": "S1",
+   "name": "Хар Тал open pit (coal)",
+   "nameMn": "Хар Тал ил уурхай (нүүрс)",
+   "aimag": "Өмнөговь",
+   "commodity": "coal"
+  },
+  {
+   "siteId": "S2",
+   "name": "Улаан Даваа open pit (copper)",
+   "nameMn": "Улаан Даваа ил уурхай (зэс)",
+   "aimag": "Дундговь",
+   "commodity": "copper"
+  }
+ ],
+ "zones": [
+  {
+   "zoneId": "Z-H1",
+   "siteId": "S1",
+   "kind": "haul_road",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.0,
+       43.5
+      ],
+      [
+       105.003,
+       43.5
+      ],
+      [
+       105.003,
+       43.503
+      ],
+      [
+       105.0,
+       43.503
+      ],
+      [
+       105.0,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-H2",
+   "siteId": "S1",
+   "kind": "haul_road",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.004,
+       43.5
+      ],
+      [
+       105.007,
+       43.5
+      ],
+      [
+       105.007,
+       43.503
+      ],
+      [
+       105.004,
+       43.503
+      ],
+      [
+       105.004,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-H3",
+   "siteId": "S1",
+   "kind": "haul_road",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.008,
+       43.5
+      ],
+      [
+       105.011,
+       43.5
+      ],
+      [
+       105.011,
+       43.503
+      ],
+      [
+       105.008,
+       43.503
+      ],
+      [
+       105.008,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-CRUSH",
+   "siteId": "S1",
+   "kind": "crusher",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.012,
+       43.5
+      ],
+      [
+       105.015,
+       43.5
+      ],
+      [
+       105.015,
+       43.503
+      ],
+      [
+       105.012,
+       43.503
+      ],
+      [
+       105.012,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-EWALL",
+   "siteId": "S1",
+   "kind": "pit_wall",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.0,
+       43.504
+      ],
+      [
+       105.003,
+       43.504
+      ],
+      [
+       105.003,
+       43.507
+      ],
+      [
+       105.0,
+       43.507
+      ],
+      [
+       105.0,
+       43.504
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-NWALL",
+   "siteId": "S1",
+   "kind": "pit_wall",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.004,
+       43.504
+      ],
+      [
+       105.007,
+       43.504
+      ],
+      [
+       105.007,
+       43.507
+      ],
+      [
+       105.004,
+       43.507
+      ],
+      [
+       105.004,
+       43.504
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-PIT1",
+   "siteId": "S1",
+   "kind": "pit",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.008,
+       43.504
+      ],
+      [
+       105.011,
+       43.504
+      ],
+      [
+       105.011,
+       43.507
+      ],
+      [
+       105.008,
+       43.507
+      ],
+      [
+       105.008,
+       43.504
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-DUMP1",
+   "siteId": "S1",
+   "kind": "dump",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.012,
+       43.504
+      ],
+      [
+       105.015,
+       43.504
+      ],
+      [
+       105.015,
+       43.507
+      ],
+      [
+       105.012,
+       43.507
+      ],
+      [
+       105.012,
+       43.504
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-H4",
+   "siteId": "S2",
+   "kind": "haul_road",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       107.0,
+       43.5
+      ],
+      [
+       107.003,
+       43.5
+      ],
+      [
+       107.003,
+       43.503
+      ],
+      [
+       107.0,
+       43.503
+      ],
+      [
+       107.0,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-H5",
+   "siteId": "S2",
+   "kind": "haul_road",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       107.004,
+       43.5
+      ],
+      [
+       107.007,
+       43.5
+      ],
+      [
+       107.007,
+       43.503
+      ],
+      [
+       107.004,
+       43.503
+      ],
+      [
+       107.004,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-PIT2",
+   "siteId": "S2",
+   "kind": "pit",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       107.008,
+       43.5
+      ],
+      [
+       107.011,
+       43.5
+      ],
+      [
+       107.011,
+       43.503
+      ],
+      [
+       107.008,
+       43.503
+      ],
+      [
+       107.008,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-DUMP2",
+   "siteId": "S2",
+   "kind": "dump",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       107.012,
+       43.5
+      ],
+      [
+       107.015,
+       43.5
+      ],
+      [
+       107.015,
+       43.503
+      ],
+      [
+       107.012,
+       43.503
+      ],
+      [
+       107.012,
+       43.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "zoneId": "Z-WWALL",
+   "siteId": "S2",
+   "kind": "pit_wall",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       107.0,
+       43.504
+      ],
+      [
+       107.003,
+       43.504
+      ],
+      [
+       107.003,
+       43.507
+      ],
+      [
+       107.0,
+       43.507
+      ],
+      [
+       107.0,
+       43.504
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "equipment": [
+  {
+   "equipmentId": "HT-01",
+   "siteId": "S1",
+   "zoneId": "Z-H1",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-02",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-03",
+   "siteId": "S1",
+   "zoneId": "Z-H3",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "HT-04",
+   "siteId": "S1",
+   "zoneId": "Z-H1",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-05",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-06",
+   "siteId": "S1",
+   "zoneId": "Z-H3",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-07",
+   "siteId": "S1",
+   "zoneId": "Z-H1",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-08",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-09",
+   "siteId": "S1",
+   "zoneId": "Z-H3",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-10",
+   "siteId": "S1",
+   "zoneId": "Z-H1",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "HT-11",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-12",
+   "siteId": "S1",
+   "zoneId": "Z-H3",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-13",
+   "siteId": "S1",
+   "zoneId": "Z-H1",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-14",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "EX-01",
+   "siteId": "S1",
+   "zoneId": "Z-EWALL",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "EX-02",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "EX-03",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "active"
+  },
+  {
+   "equipmentId": "EX-04",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "DR-01",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "DR-02",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DR-03",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DR-04",
+   "siteId": "S1",
+   "zoneId": "Z-PIT1",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DZ-01",
+   "siteId": "S1",
+   "zoneId": "Z-DUMP1",
+   "kind": "dozer",
+   "model": "Altai Z-30",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DZ-02",
+   "siteId": "S1",
+   "zoneId": "Z-DUMP1",
+   "kind": "dozer",
+   "model": "Altai Z-30",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DZ-03",
+   "siteId": "S1",
+   "zoneId": "Z-DUMP1",
+   "kind": "dozer",
+   "model": "Altai Z-30",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LD-01",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "loader",
+   "model": "Altai L-18",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LD-02",
+   "siteId": "S1",
+   "zoneId": "Z-DUMP1",
+   "kind": "loader",
+   "model": "Altai L-18",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LD-03",
+   "siteId": "S1",
+   "zoneId": "Z-DUMP1",
+   "kind": "loader",
+   "model": "Altai L-18",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LV-01",
+   "siteId": "S1",
+   "zoneId": null,
+   "kind": "light_vehicle",
+   "model": "Steppe LV-4",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LV-02",
+   "siteId": "S1",
+   "zoneId": null,
+   "kind": "light_vehicle",
+   "model": "Steppe LV-4",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-15",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "HT-16",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-17",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-18",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-19",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-20",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-21",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-22",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "HT-23",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "HT-24",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "HT-25",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "HT-26",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-27",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "HT-28",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "haul_truck",
+   "model": "Altai T-220",
+   "status": "active"
+  },
+  {
+   "equipmentId": "EX-05",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "active"
+  },
+  {
+   "equipmentId": "EX-06",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "EX-07",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "active"
+  },
+  {
+   "equipmentId": "EX-08",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "excavator",
+   "model": "Altai X-650",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "DR-05",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DR-06",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "DR-07",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "DR-08",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "drill",
+   "model": "Altai D-45",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DZ-04",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "dozer",
+   "model": "Altai Z-30",
+   "status": "active"
+  },
+  {
+   "equipmentId": "DZ-05",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "dozer",
+   "model": "Altai Z-30",
+   "status": "idle"
+  },
+  {
+   "equipmentId": "DZ-06",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "dozer",
+   "model": "Altai Z-30",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LD-04",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "loader",
+   "model": "Altai L-18",
+   "status": "maintenance"
+  },
+  {
+   "equipmentId": "LD-05",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "loader",
+   "model": "Altai L-18",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LD-06",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "loader",
+   "model": "Altai L-18",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LV-03",
+   "siteId": "S2",
+   "zoneId": null,
+   "kind": "light_vehicle",
+   "model": "Steppe LV-4",
+   "status": "active"
+  },
+  {
+   "equipmentId": "LV-04",
+   "siteId": "S2",
+   "zoneId": null,
+   "kind": "light_vehicle",
+   "model": "Steppe LV-4",
+   "status": "idle"
+  }
+ ],
+ "incidents": [
+  {
+   "id": "NM-014",
+   "type": "near_miss",
+   "zoneId": "Z-DUMP2",
+   "kind": "dust_visibility",
+   "at": "2026-11-30T18:45:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "NM-013",
+   "type": "near_miss",
+   "zoneId": "Z-H2",
+   "kind": "rockfall",
+   "at": "2026-11-30T08:45:00+08:00",
+   "narrative": "Налуугаас жижиг чулуу унасан."
+  },
+  {
+   "id": "NM-012",
+   "type": "near_miss",
+   "zoneId": "Z-H3",
+   "kind": "vehicle_proximity",
+   "at": "2026-11-29T10:15:00+08:00",
+   "narrative": "Тэрэг явган хүнтэй аюултай ойртсон."
+  },
+  {
+   "id": "INC-026",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-DUMP1",
+   "kind": "fire",
+   "severity": "minor",
+   "at": "2026-11-29T04:00:00+08:00",
+   "narrative": "Хөдөлгүүрийн хэсэгт гал гарсан.",
+   "equipment": [
+    "EX-03"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #6E3A",
+     "role": "surveyor",
+     "phone": "•••• ••40",
+     "register": "••••••••40"
+    }
+   ]
+  },
+  {
+   "id": "INC-025",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "collision",
+   "severity": "moderate",
+   "at": "2026-11-28T17:45:00+08:00",
+   "narrative": "Хоёр тээврийн хэрэгсэл мөргөлдсөн.",
+   "equipment": [
+    "LV-03"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #0D96",
+     "role": "mechanic",
+     "phone": "•••• ••90",
+     "register": "••••••••83"
+    },
+    {
+     "alias": "Worker #BC7E",
+     "role": "surveyor",
+     "phone": "•••• ••37",
+     "register": "••••••••59"
+    }
+   ]
+  },
+  {
+   "id": "NM-011",
+   "type": "near_miss",
+   "zoneId": "Z-PIT1",
+   "kind": "dust_visibility",
+   "at": "2026-11-28T17:45:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "INC-024",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "injury",
+   "severity": "minor",
+   "at": "2026-11-27T23:00:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "HT-06"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #0A67",
+     "role": "supervisor",
+     "phone": "•••• ••28",
+     "register": "••••••••71"
+    }
+   ]
+  },
+  {
+   "id": "NM-010",
+   "type": "near_miss",
+   "zoneId": "Z-H5",
+   "kind": "dust_visibility",
+   "at": "2026-11-27T22:30:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "INC-023",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "spill",
+   "severity": "minor",
+   "at": "2026-11-27T03:45:00+08:00",
+   "narrative": "Тосны асгаралт бүртгэгдсэн.",
+   "equipment": [
+    "HT-11"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #B9A6",
+     "role": "equipment_operator",
+     "phone": "•••• ••45",
+     "register": "••••••••52"
+    },
+    {
+     "alias": "Worker #60D0",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••26",
+     "register": "••••••••17"
+    }
+   ]
+  },
+  {
+   "id": "NM-009",
+   "type": "near_miss",
+   "zoneId": "Z-PIT2",
+   "kind": "dust_visibility",
+   "at": "2026-11-26T23:00:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "NM-008",
+   "type": "near_miss",
+   "zoneId": "Z-H3",
+   "kind": "vehicle_proximity",
+   "at": "2026-11-26T21:00:00+08:00",
+   "narrative": "Тэрэг явган хүнтэй аюултай ойртсон."
+  },
+  {
+   "id": "NM-007",
+   "type": "near_miss",
+   "zoneId": "Z-NWALL",
+   "kind": "dump_edge",
+   "at": "2026-11-26T12:45:00+08:00",
+   "narrative": "Овоолгын захад тэрэг хэт ойртсон."
+  },
+  {
+   "id": "INC-022",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-NWALL",
+   "kind": "rollover",
+   "severity": "minor",
+   "at": "2026-11-26T03:45:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "HT-07"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #FDEE",
+     "role": "equipment_operator",
+     "phone": "•••• ••56",
+     "register": "••••••••66"
+    }
+   ]
+  },
+  {
+   "id": "INC-021",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-PIT2",
+   "kind": "rollover",
+   "severity": "moderate",
+   "at": "2026-11-25T22:00:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "HT-15"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #0154",
+     "role": "equipment_operator",
+     "phone": "•••• ••45",
+     "register": "••••••••59"
+    },
+    {
+     "alias": "Worker #C142",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••66",
+     "register": "••••••••90"
+    }
+   ]
+  },
+  {
+   "id": "INC-020",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-H1",
+   "kind": "injury",
+   "severity": "moderate",
+   "at": "2026-11-25T21:00:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "HT-02"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #85D9",
+     "role": "surveyor",
+     "phone": "•••• ••40",
+     "register": "••••••••73"
+    }
+   ]
+  },
+  {
+   "id": "INC-019",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "ground_fall",
+   "severity": "minor",
+   "at": "2026-11-25T18:45:00+08:00",
+   "narrative": "Налуугаас чулуу унасан.",
+   "equipment": [
+    "LV-01"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #12D7",
+     "role": "equipment_operator",
+     "phone": "•••• ••42",
+     "register": "••••••••22"
+    }
+   ]
+  },
+  {
+   "id": "INC-018",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-WWALL",
+   "kind": "injury",
+   "severity": "moderate",
+   "at": "2026-11-25T12:00:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "DR-05"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #8E22",
+     "role": "surveyor",
+     "phone": "•••• ••59",
+     "register": "••••••••48"
+    },
+    {
+     "alias": "Worker #4C3E",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••06",
+     "register": "••••••••21"
+    }
+   ]
+  },
+  {
+   "id": "INC-017",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-H3",
+   "kind": "injury",
+   "severity": "minor",
+   "at": "2026-11-25T09:15:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "EX-03"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #0A67",
+     "role": "supervisor",
+     "phone": "•••• ••28",
+     "register": "••••••••71"
+    },
+    {
+     "alias": "Worker #5222",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••93",
+     "register": "••••••••22"
+    }
+   ]
+  },
+  {
+   "id": "NM-006",
+   "type": "near_miss",
+   "zoneId": "Z-DUMP1",
+   "kind": "rockfall",
+   "at": "2026-11-24T15:00:00+08:00",
+   "narrative": "Налуугаас жижиг чулуу унасан."
+  },
+  {
+   "id": "INC-016",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "spill",
+   "severity": "minor",
+   "at": "2026-11-23T19:45:00+08:00",
+   "narrative": "Тосны асгаралт бүртгэгдсэн.",
+   "equipment": [
+    "EX-06"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #A8E2",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••08",
+     "register": "••••••••23"
+    },
+    {
+     "alias": "Worker #7558",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••67",
+     "register": "••••••••14"
+    }
+   ]
+  },
+  {
+   "id": "INC-015",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-NWALL",
+   "kind": "rollover",
+   "severity": "moderate",
+   "at": "2026-11-23T12:30:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "HT-02"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #9C80",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••33",
+     "register": "••••••••94"
+    }
+   ]
+  },
+  {
+   "id": "INC-014",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-H3",
+   "kind": "collision",
+   "severity": "minor",
+   "at": "2026-11-23T12:00:00+08:00",
+   "narrative": "Хоёр тээврийн хэрэгсэл мөргөлдсөн.",
+   "equipment": [
+    "HT-07"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #7743",
+     "role": "equipment_operator",
+     "phone": "•••• ••57",
+     "register": "••••••••17"
+    },
+    {
+     "alias": "Worker #3AD0",
+     "role": "equipment_operator",
+     "phone": "•••• ••54",
+     "register": "••••••••40"
+    }
+   ]
+  },
+  {
+   "id": "INC-013",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "collision",
+   "severity": "minor",
+   "at": "2026-11-23T08:30:00+08:00",
+   "narrative": "Хоёр тээврийн хэрэгсэл мөргөлдсөн.",
+   "equipment": [
+    "HT-02"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #2B53",
+     "role": "equipment_operator",
+     "phone": "•••• ••43",
+     "register": "••••••••47"
+    }
+   ]
+  },
+  {
+   "id": "INC-012",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-H2",
+   "kind": "injury",
+   "severity": "moderate",
+   "at": "2026-11-22T05:15:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "LD-02"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #6516",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••01",
+     "register": "••••••••38"
+    },
+    {
+     "alias": "Worker #EB90",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••18",
+     "register": "••••••••13"
+    }
+   ]
+  },
+  {
+   "id": "NM-005",
+   "type": "near_miss",
+   "zoneId": "Z-EWALL",
+   "kind": "dust_visibility",
+   "at": "2026-11-22T04:00:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "INC-011",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "spill",
+   "severity": "moderate",
+   "at": "2026-11-22T03:15:00+08:00",
+   "narrative": "Тосны асгаралт бүртгэгдсэн.",
+   "equipment": [
+    "DR-05"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #2E27",
+     "role": "mechanic",
+     "phone": "•••• ••49",
+     "register": "••••••••58"
+    }
+   ]
+  },
+  {
+   "id": "INC-010",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-WWALL",
+   "kind": "rollover",
+   "severity": "minor",
+   "at": "2026-11-20T23:45:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "HT-25"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #5E98",
+     "role": "equipment_operator",
+     "phone": "•••• ••01",
+     "register": "••••••••80"
+    }
+   ]
+  },
+  {
+   "id": "NM-004",
+   "type": "near_miss",
+   "zoneId": "Z-H1",
+   "kind": "dust_visibility",
+   "at": "2026-11-20T05:30:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "INC-009",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-H5",
+   "kind": "injury",
+   "severity": "minor",
+   "at": "2026-11-19T21:45:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "HT-26"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #D781",
+     "role": "equipment_operator",
+     "phone": "•••• ••91",
+     "register": "••••••••01"
+    }
+   ]
+  },
+  {
+   "id": "INC-008",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-H4",
+   "kind": "fire",
+   "severity": "moderate",
+   "at": "2026-11-19T21:00:00+08:00",
+   "narrative": "Хөдөлгүүрийн хэсэгт гал гарсан.",
+   "equipment": [
+    "LD-06"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #A929",
+     "role": "blaster",
+     "phone": "•••• ••64",
+     "register": "••••••••71"
+    },
+    {
+     "alias": "Worker #5E98",
+     "role": "equipment_operator",
+     "phone": "•••• ••01",
+     "register": "••••••••80"
+    }
+   ]
+  },
+  {
+   "id": "INC-007",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "rollover",
+   "severity": "minor",
+   "at": "2026-11-19T08:30:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "HT-12"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #664E",
+     "role": "surveyor",
+     "phone": "•••• ••14",
+     "register": "••••••••45"
+    }
+   ]
+  },
+  {
+   "id": "INC-006",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "collision",
+   "severity": "minor",
+   "at": "2026-11-19T04:45:00+08:00",
+   "narrative": "Хоёр тээврийн хэрэгсэл мөргөлдсөн.",
+   "equipment": [
+    "HT-23"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #2B92",
+     "role": "equipment_operator",
+     "phone": "•••• ••10",
+     "register": "••••••••34"
+    },
+    {
+     "alias": "Worker #F50E",
+     "role": "equipment_operator",
+     "phone": "•••• ••98",
+     "register": "••••••••94"
+    }
+   ]
+  },
+  {
+   "id": "NM-003",
+   "type": "near_miss",
+   "zoneId": "Z-H4",
+   "kind": "dust_visibility",
+   "at": "2026-11-18T19:15:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  },
+  {
+   "id": "INC-005",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "rollover",
+   "severity": "minor",
+   "at": "2026-11-18T18:00:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "DR-07"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #46C7",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••10",
+     "register": "••••••••15"
+    },
+    {
+     "alias": "Worker #CEBA",
+     "role": "equipment_operator",
+     "phone": "•••• ••63",
+     "register": "••••••••57"
+    }
+   ]
+  },
+  {
+   "id": "INC-004",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "ground_fall",
+   "severity": "moderate",
+   "at": "2026-11-18T09:00:00+08:00",
+   "narrative": "Налуугаас чулуу унасан.",
+   "equipment": [
+    "HT-07"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #B9A6",
+     "role": "equipment_operator",
+     "phone": "•••• ••45",
+     "register": "••••••••52"
+    }
+   ]
+  },
+  {
+   "id": "INC-003",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "injury",
+   "severity": "moderate",
+   "at": "2026-11-18T06:15:00+08:00",
+   "narrative": "Ажилтан бага зэргийн гэмтэл авсан.",
+   "equipment": [
+    "HT-17"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #F3B3",
+     "role": "blaster",
+     "phone": "•••• ••34",
+     "register": "••••••••08"
+    }
+   ]
+  },
+  {
+   "id": "INC-002",
+   "type": "incident",
+   "siteId": "S1",
+   "zoneId": "Z-CRUSH",
+   "kind": "rollover",
+   "severity": "serious",
+   "at": "2026-11-17T21:30:00+08:00",
+   "narrative": "Өөрөө явагч тэрэг хазайсан.",
+   "equipment": [
+    "EX-04"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #8367",
+     "role": "mechanic",
+     "phone": "•••• ••40",
+     "register": "••••••••44"
+    }
+   ]
+  },
+  {
+   "id": "NM-002",
+   "type": "near_miss",
+   "zoneId": "Z-CRUSH",
+   "kind": "equipment_failure",
+   "at": "2026-11-17T18:30:00+08:00",
+   "narrative": "Тоног төхөөрөмжийн саатал, осол болоогүй."
+  },
+  {
+   "id": "INC-001",
+   "type": "incident",
+   "siteId": "S2",
+   "zoneId": "Z-DUMP2",
+   "kind": "fire",
+   "severity": "minor",
+   "at": "2026-11-17T06:30:00+08:00",
+   "narrative": "Хөдөлгүүрийн хэсэгт гал гарсан.",
+   "equipment": [
+    "LD-04"
+   ],
+   "workers": [
+    {
+     "alias": "Worker #77F9",
+     "role": "haul_truck_operator",
+     "phone": "•••• ••80",
+     "register": "••••••••14"
+    },
+    {
+     "alias": "Worker #504F",
+     "role": "equipment_operator",
+     "phone": "•••• ••96",
+     "register": "••••••••80"
+    }
+   ]
+  },
+  {
+   "id": "NM-001",
+   "type": "near_miss",
+   "zoneId": "Z-WWALL",
+   "kind": "dust_visibility",
+   "at": "2026-11-17T05:00:00+08:00",
+   "narrative": "Тоос ихээс харагдац муудсан."
+  }
+ ],
+ "risks": [
+  {
+   "riskId": "RSK-001",
+   "scopeType": "Zone",
+   "scopeId": "Z-CRUSH",
+   "rule": "DUST_EXCEEDANCE",
+   "score": 0.66,
+   "factors": [
+    "PM10 above 150 ug/m3 for 3 hours"
+   ],
+   "sourceRecords": [
+    "R0108561",
+    "R0108652",
+    "R0108743",
+    "R0108834",
+    "R0108925",
+    "R0109016",
+    "R0109107",
+    "R0109198",
+    "R0109289",
+    "R0109380",
+    "R0109471",
+    "R0109562"
+   ]
+  },
+  {
+   "riskId": "RSK-002",
+   "scopeType": "Zone",
+   "scopeId": "Z-EWALL",
+   "rule": "GROUND_EVENT_WITH_CREW",
+   "score": 0.91,
+   "factors": [
+    "Rockfall while a crew worked in the zone"
+   ],
+   "sourceRecords": [
+    "GE-001",
+    "SA-00807"
+   ]
+  },
+  {
+   "riskId": "RSK-003",
+   "scopeType": "Shift",
+   "scopeId": "SH-S1-D13-B",
+   "rule": "LONG_DUTY",
+   "score": 0.74,
+   "factors": [
+    "4 haul trucks with 11+ hours on the night shift"
+   ],
+   "sourceRecords": [
+    "SA-00892",
+    "SA-00893",
+    "SA-00894",
+    "SA-00895"
+   ]
+  },
+  {
+   "riskId": "RSK-004",
+   "scopeType": "Equipment",
+   "scopeId": "HT-12",
+   "rule": "OVERHEAT_REPEAT",
+   "score": 0.58,
+   "factors": [
+    "Engine temperature above 105 C on 3 separate days"
+   ],
+   "sourceRecords": [
+    "R0083015",
+    "R0083106",
+    "R0083197",
+    "R0083288",
+    "R0100487",
+    "R0100578",
+    "R0100669",
+    "R0100760",
+    "R0117959",
+    "R0118050",
+    "R0118141",
+    "R0118232"
+   ]
+  },
+  {
+   "riskId": "RSK-005",
+   "scopeType": "Zone",
+   "scopeId": "Z-H3",
+   "rule": "OVERSPEED_CLUSTER",
+   "score": 0.82,
+   "factors": [
+    "4+ speed readings over 40 km/h in 7 days, 2 near-misses"
+   ],
+   "sourceRecords": [
+    "R0073534",
+    "R0082270",
+    "R0091006",
+    "R0108478",
+    "R0117584",
+    "NM-008",
+    "NM-012"
+   ]
+  }
+ ]
+}
