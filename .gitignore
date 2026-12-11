@@ -8,6 +8,7 @@ __pycache__/
 spark-warehouse/
 metastore_db/
 .env*
+!.env.example
 /tmp/
 .superpowers/
 .DS_Store

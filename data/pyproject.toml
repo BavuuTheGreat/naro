@@ -16,3 +16,5 @@ include = ["naro_data*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# Pinned for Task 3 (Spark 4.0 / Scala 2.13): iceberg-spark-runtime-4.0_2.13 = 1.10.1 (matches deploy apache/iceberg-rest-fixture:1.10.1)
