@@ -1,0 +1,19 @@
+{
+  "ontology": "coal",
+  "objectTypes": [
+    {"apiName": "Shipment", "displayName": "Shipment", "primaryKey": "shipmentId",
+     "properties": {
+       "shipmentId": {"type": "string", "nullable": false, "markings": []},
+       "status": {"type": "string", "nullable": false, "markings": []},
+       "tonnage": {"type": "double", "nullable": false, "markings": []},
+       "driverName": {"type": "string", "nullable": true, "markings": ["PII"]}
+     }},
+    {"apiName": "Mine", "displayName": "Mine", "primaryKey": "mineId",
+     "properties": {"mineId": {"type": "string", "nullable": false, "markings": []}, "nameMn": {"type": "string", "nullable": true, "markings": []}}}
+  ],
+  "linkTypes": [],
+  "actionTypes": [
+    {"apiName": "resolveAlert", "objectType": "Shipment",
+     "parameters": {"target": {"type": "string", "required": true}, "reason": {"type": "string", "required": true}, "count": {"type": "integer", "required": false}}}
+  ]
+}
