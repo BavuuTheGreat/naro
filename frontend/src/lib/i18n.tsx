@@ -2,6 +2,7 @@
 
 import { mkEn, mkMn } from "./marketing-strings";
 import { ovEn, ovMn } from "./ovoo-strings";
+import { ovdEn, ovdMn } from "./ovoo-app-strings";
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 const en = {
@@ -34,6 +35,7 @@ const en = {
   "lang.toggle": "Switch language",
   ...mkEn,
   ...ovEn,
+  ...ovdEn,
 } as const;
 
 export type Key = keyof typeof en;
@@ -68,6 +70,7 @@ const mn: Record<Key, string> = {
   "lang.toggle": "Хэл солих",
   ...mkMn,
   ...ovMn,
+  ...ovdMn,
 };
 
 export type Lang = "en" | "mn";

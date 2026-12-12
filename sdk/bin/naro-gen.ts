@@ -14,7 +14,7 @@ const TS: Record<string, string> = {
   string: "string", integer: "number", long: "number", double: "number", float: "number",
   boolean: "boolean", timestamp: "string", date: "string",
 };
-const tsType = (t: string) => TS[t.toLowerCase()] ?? "unknown";
+const tsType = (t: string): string => (t.endsWith("[]") ? `${tsType(t.slice(0, -2))}[]` : TS[t.toLowerCase()] ?? "unknown");
 
 function iface(name: string, props: [string, string, boolean, boolean][]) {
   const body = props.map(([k, t, opt, nul]) => `  ${k}${opt ? "?" : ""}: ${t}${nul ? " | null" : ""};`).join("\n");

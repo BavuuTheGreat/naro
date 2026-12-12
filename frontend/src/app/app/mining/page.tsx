@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/components/app/AppShell";
+import { OvooDashboard } from "@/components/ovoo/OvooDashboard";
 
-export const metadata: Metadata = { title: "Ovoo — mining safety & operations — Naro" };
+export const metadata: Metadata = { title: "Ovoo — mine safety dashboard — Naro" };
 
 export default function MiningPage() {
-  return <AppShell />;
+  return <OvooDashboard />;
 }

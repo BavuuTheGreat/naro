@@ -16,7 +16,7 @@ export const NAV: { id: string; icon: LucideIcon; k: Key }[] = [
   { id: "assistant", icon: Bot, k: "app.assistant" },
 ];
 
-export function Sidebar({ collapsed, onToggle, active, onNavigate }: { collapsed: boolean | null; onToggle: () => void; active: string; onNavigate: (id: string) => void }) {
+export function Sidebar({ collapsed, onToggle, active, onNavigate, nav = NAV }: { collapsed: boolean | null; onToggle: () => void; active: string; onNavigate: (id: string) => void; nav?: typeof NAV }) {
   const { t } = useI18n();
   return (
     <aside className={cn("sticky top-0 z-30 flex h-screen shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 ease-out", collapsed === null ? "w-14 lg:w-[208px]" : collapsed ? "w-14" : "w-[208px]")}>
@@ -27,7 +27,7 @@ export function Sidebar({ collapsed, onToggle, active, onNavigate }: { collapsed
       </div>
       <ProductSwitcher current="mining" hide={collapsed === null ? "max-lg:sr-only" : collapsed ? "sr-only" : ""} />
       <nav aria-label="App sections" className="flex-1 space-y-0.5 p-2">
-        {NAV.map(({ id, icon: Icon, k }) => (
+        {nav.map(({ id, icon: Icon, k }) => (
           <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} title={t(k)}
             onClick={() => onNavigate(id)}
             className={cn("flex h-9 items-center gap-3 border-l-2 px-2.5 text-[13px] transition-colors duration-150 hover:bg-surface-2 hover:text-fg", active === id ? "border-accent bg-surface-2 text-fg" : "border-transparent text-muted")}>
