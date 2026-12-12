@@ -47,22 +47,20 @@ class PortalController {
             }
         }
         audit.append(new AuditEntry(ctx.userId(), "me.history", null, null, null, 0, null, false, null), List.of(worker));
-        // shortcut: no subject key means never audited, so empty history
-        String subject = audit.pseudonymIfKnown(worker).orElse(null);
-        if (subject == null) return emptyPage();
+        String subject = audit.pseudonym(worker); // creates the key if the worker has none yet
         var rows = db.sql("""
                 select l.seq, l.at, l.action, l.purpose, l.case_id, l.object_type, l.user_id,
                        coalesce(u.display_name, l.user_id) as name, u.roles
-                from audit_log l join audit_subjects s on s.seq = l.seq
-                left join users u on u.user_id = l.user_id
-                where s.subject = ? and l.action <> 'me.history' and l.seq < ?
+                from audit_log l left join users u on u.user_id = l.user_id
+                where exists (select 1 from audit_subjects s where s.seq = l.seq and s.subject = ?)
+                  and l.action <> 'me.history' and l.seq < ?
                 order by l.seq desc limit ?""")
                 .param(subject).param(before).param(size + 1).query().listOfRows();
         boolean more = rows.size() > size;
         var data = new ArrayList<Map<String, Object>>();
         for (var r : rows.subList(0, Math.min(size, rows.size()))) {
             var m = new LinkedHashMap<String, Object>();
-            m.put("at", r.get("at").toString());
+            m.put("at", ((java.sql.Timestamp) r.get("at")).toInstant().toString());
             m.put("accessorName", r.get("name"));
             m.put("accessorRoles", r.get("roles") == null ? List.of() : List.of(array(r.get("roles"))));
             m.put("action", r.get("action"));
@@ -77,13 +75,6 @@ class PortalController {
                 String.valueOf(rows.get(size - 1).get("seq")).getBytes(StandardCharsets.UTF_8)) : null;
         out.put("nextPageToken", next);
         return out;
-    }
-
-    private static Map<String, Object> emptyPage() {
-        var m = new LinkedHashMap<String, Object>();
-        m.put("data", List.of());
-        m.put("nextPageToken", null);
-        return m;
     }
 
     private static Object[] array(Object sqlArray) {

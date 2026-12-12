@@ -73,7 +73,9 @@ class PortalControllerTest extends TrustTestBase {
         assertThat(hit.get("accessorRoles").get(0).asString()).isEqualTo("safety_officer");
         assertThat(hit.get("purpose").asString()).isEqualTo("incident_investigation");
         assertThat(hit.get("objectType").asString()).isEqualTo("Worker");
-        assertThat(hit.has("at")).isTrue();
+        String at = hit.get("at").asString();
+        assertThat(at).endsWith("Z");
+        java.time.Instant.parse(at);
         assertThat(hit.has("action")).isTrue();
         assertThat(hit.size()).isEqualTo(7); // no queryHash, detail, resultCount, subjects
     }
@@ -91,6 +93,13 @@ class PortalControllerTest extends TrustTestBase {
         touch("W-0003", "ops.ganaa", "theirs.w3");
         var body = history("sup.w2").body();
         assertThat(body).contains("mine.w2").doesNotContain("theirs.w3");
+    }
+
+    @Test
+    void worker_without_entries_gets_empty_list() {
+        owner().sql("insert into users(user_id, display_name, roles, worker_id) values ('w.fresh', 'Fresh', '{worker}', 'W-FRESH') on conflict do nothing").update();
+        var j = history("w.fresh").json();
+        assertThat(j.get("data").size()).isZero();
     }
 
     @Test

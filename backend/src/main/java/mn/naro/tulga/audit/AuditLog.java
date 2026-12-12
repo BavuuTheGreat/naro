@@ -38,26 +38,17 @@ public class AuditLog {
         return bad == null ? OptionalLong.empty() : OptionalLong.of(bad);
     }
 
-    private String pseudonym(String workerId) {
+    /** Pseudonym of a worker; creates the worker's key on first use. */
+    public String pseudonym(String workerId) {
         byte[] key = new byte[32];
         RNG.nextBytes(key);
         db.sql("insert into subject_keys(worker_id, key) values (?, ?) on conflict do nothing")
                 .param(workerId).param(key).update();
         byte[] stored = db.sql("select key from subject_keys where worker_id = ?").param(workerId)
                 .query(byte[].class).single();
-        return hmac(stored);
-    }
-
-    /** Pseudonym of a worker who already has a key; empty when never audited (no key is created). */
-    public java.util.Optional<String> pseudonymIfKnown(String workerId) {
-        return db.sql("select key from subject_keys where worker_id = ?").param(workerId)
-                .query(byte[].class).optional().map(AuditLog::hmac);
-    }
-
-    private static String hmac(byte[] key) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(key, "HmacSHA256"));
+            mac.init(new SecretKeySpec(stored, "HmacSHA256"));
             return HexFormat.of().formatHex(mac.doFinal("subject".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (java.security.GeneralSecurityException ex) {
             throw new IllegalStateException(ex);
