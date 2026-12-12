@@ -29,6 +29,7 @@ public abstract class TrustTestBase {
         r.add("spring.flyway.locations", () -> "classpath:db/migration,classpath:db/dev");
         r.add("naro.dev-identity", () -> "true"); // shortcut: header identity, tests only
         r.add("naro.field-key", () -> TEST_KEY_B64);
+        r.add("naro.alias-key", () -> "test-alias-key-0123456789");
         r.add("naro.ontology-dir", () -> "../ontology");
     }
 

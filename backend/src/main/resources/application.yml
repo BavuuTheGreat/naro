@@ -10,4 +10,5 @@ spring:
 naro:
   dev-identity: false          # header identity is off unless profile dev
   field-key: ${NARO_FIELD_KEY} # base64 of 32 bytes, same as the Python pipeline
+  alias-key: ${NARO_ALIAS_KEY}  # HMAC key for worker aliases (Worker #AB12); service refuses to start without it
   ontology-dir: ${NARO_ONTOLOGY_DIR:../ontology}
