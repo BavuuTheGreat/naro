@@ -323,6 +323,44 @@ class ObjectsControllerTest extends ObjectsTestBase {
     }
 
     @Test
+    void routes_into_worker_other_than_incident_workers_are_broad() {
+        for (String[] from : new String[][]{{"ShiftAssignment", "assignmentId", "A-1"}, {"Contractor", "contractorId", "C-1"}}) {
+            String set = "{\"type\":\"searchAround\",\"objectSet\":" + eq(base(from[0]), from[1], from[2]) + ",\"link\":\"Worker\"}";
+            for (String extra : new String[]{"", ",\"select\":[]"}) {
+                var r = load(SO, INV, CASE, "{\"objectSet\":" + set + extra + "}");
+                assertThat(r.status()).as(from[0] + extra).isEqualTo(403);
+                assertThat(r.body()).isEqualTo("{\"error\":\"BROAD_QUERY_NOT_APPROVED\"}");
+            }
+        }
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isZero();
+        // Site and Shift are not visible under incident_investigation at all, so that route is closed earlier (404)
+        String site = "{\"type\":\"searchAround\",\"objectSet\":" + eq(base("Site"), "siteId", "S1") + ",\"link\":\"Worker\"}";
+        assertThat(load(SO, INV, CASE, "{\"objectSet\":" + site + ",\"select\":[]}").status()).isEqualTo(404);
+    }
+
+    @Test
+    void every_worker_pk_returned_is_a_lookup_even_with_empty_select() {
+        var r = load(SO, INV, CASE, "{\"objectSet\":" + eq(base("Worker"), "workerId", "W-0001") + ",\"select\":[]}");
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(1);
+        owner().sql("delete from lookup_events").update();
+        var a = send("POST", "objectSets/aggregate", SO, INV, CASE, "{\"objectSet\":" + eq(base("Worker"), "workerId", "W-0001") + "}");
+        assertThat(a.status()).isEqualTo(200);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void in_needs_a_non_empty_array() {
+        for (String v : new String[]{"\"W-0001\"", "[]", "5"}) {
+            String set = "{\"type\":\"filter\",\"objectSet\":" + base("Worker")
+                    + ",\"where\":{\"type\":\"in\",\"field\":\"workerId\",\"value\":" + v + "}}";
+            var r = load(SO, INV, CASE, "{\"objectSet\":" + set + "}");
+            assertThat(r.status()).as(v).isEqualTo(400);
+            assertThat(r.body()).isEqualTo("{\"error\":\"BAD_REQUEST\"}");
+        }
+    }
+
+    @Test
     void aggregate_group_keys_and_cap() {
         for (String f : new String[]{"workerId", "assignmentId", "hoursWorked"}) {
             var r = send("POST", "objectSets/aggregate", SO, "mine_safety", null,

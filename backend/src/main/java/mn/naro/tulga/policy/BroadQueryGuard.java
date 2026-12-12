@@ -49,7 +49,7 @@ public class BroadQueryGuard {
     /**
      * Per stage, not per type name: exposed = this stage reaches Worker or filters a personal field and is not
      * bounded by a primary-key pin (eq, or in over at most 30 ids); carried = an earlier stage was exposed, a later
-     * pin does not undo that. Stages derived from a bounded stage stay bounded (the rate limiter caps those).
+     * pin does not undo that. Non-Worker stages derived from a bounded stage stay bounded; Worker stages are bounded only by their own pk pin or via Incident.workers from a pinned incident.
      */
     private record Walk(String type, boolean bounded, boolean exposed, boolean carried, boolean workerPersonalFilter) {
         boolean broad() { return exposed || carried; }
@@ -73,8 +73,10 @@ public class BroadQueryGuard {
             case "searchAround" -> {
                 Walk in = walk(n.get("objectSet"));
                 String target = ObjectSetCompiler.resolveLink(ontology, in.type(), n.path("link").asString("")).orElseThrow().targetName();
-                return new Walk(target, in.bounded(), !in.bounded() && target.equals("Worker"),
-                        in.carried() || in.exposed(), in.workerPersonalFilter());
+                boolean toWorker = target.equals("Worker");
+                // the only bounded way into Worker: Incident.workers from an incident pinned by pk
+                boolean bounded = toWorker ? in.bounded() && in.type().equals("Incident") : in.bounded();
+                return new Walk(target, bounded, toWorker && !bounded, in.carried() || in.exposed(), in.workerPersonalFilter());
             }
             default -> { // union, intersect, subtract
                 Walk r = null;

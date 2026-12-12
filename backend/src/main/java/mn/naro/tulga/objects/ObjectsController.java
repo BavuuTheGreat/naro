@@ -201,6 +201,7 @@ class ObjectsController {
             default -> null;
         };
         if (rowWorker != null) subjects.add(rowWorker);
+        if (t.apiName().equals("Worker")) lookups.add(pk); // every worker returned is a lookup, whatever is selected
         for (String name : selected) {
             Property p = t.properties().get(name);
             Object v = props.get(name);
@@ -217,7 +218,6 @@ class ObjectsController {
             if (plain instanceof List<?> l && name.equals("workers")) l.forEach(w -> subjects.add(w.toString()));
             if (gate.visibleProperty(ctx, t, name) == Visibility.PLAIN) {
                 out.put(name, plain);
-                if (t.apiName().equals("Worker")) lookups.add(pk);
                 if (plain instanceof String s && name.equals("reporterWorkerId")) lookups.add(s);
                 if (plain instanceof List<?> l && name.equals("workers")) l.forEach(w -> lookups.add(w.toString()));
             } else {
@@ -282,7 +282,7 @@ class ObjectsController {
             case "ShiftAssignment", "ConsentRecord" -> "o.properties->>'workerId'";
             default -> null;
         };
-        if (idExpr != null && guard.filtersOnWorkerPersonal(osj)) {
+        if (idExpr != null && (type.apiName().equals("Worker") || guard.filtersOnWorkerPersonal(osj))) {
             lookups.addAll(db.sql("select distinct " + idExpr + " from (" + c.sql().sql() + ") o where " + idExpr
                     + " is not null limit " + (RateLimiter.LIMIT + 1)).params(c.sql().params()).query(String.class).list());
             if (!limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {

@@ -81,7 +81,7 @@ public class WhereJson {
         if (p.personal() && (gate.visibleProperty(ctx, t, field) == Visibility.MASKED || p.type().endsWith("[]")
                 || !(op.equals("eq") || op.equals("in")))) throw unknownProperty();
         JsonNode v = w.get("value");
-        if (v == null) throw bad();
+        if (v == null || (op.equals("in") && (!v.isArray() || v.isEmpty()))) throw bad();
         if (p.personal()) return personal(t, field, p, op, v);
         String expr = expr(p);
         if (op.equals("isNull")) {
@@ -97,8 +97,6 @@ public class WhereJson {
         }
         switch (op) {
             case "in" -> {
-                if (!v.isArray()) throw bad();
-                if (v.isEmpty()) return new Sql("false", List.of());
                 StringBuilder sb = new StringBuilder("coalesce(");
                 List<Object> params = new ArrayList<>();
                 for (JsonNode e : v) {
@@ -173,14 +171,15 @@ public class WhereJson {
         return a.isNumber() && b.isNumber() ? a.doubleValue() == b.doubleValue() : a.equals(b);
     }
 
-    /** True when the where clause pins the primary key with eq, or in over at most 30 ids (top level or inside and). */
+    /** True when the where clause pins the primary key with eq, or in over 1..30 ids (top level or inside and). */
     public static boolean pinsPrimaryKey(JsonNode w, String pkField) {
         String op = w.path("type").asString("");
         if (op.equals("and")) {
             for (JsonNode c : w.path("value")) if (pinsPrimaryKey(c, pkField)) return true;
             return false;
         }
-        return (op.equals("eq") || (op.equals("in") && w.path("value").size() <= RateLimiter.LIMIT))
+        return (op.equals("eq") || (op.equals("in") && w.path("value").isArray() && w.path("value").size() >= 1
+                        && w.path("value").size() <= RateLimiter.LIMIT))
                 && pkField.equals(w.path("field").asString(null));
     }
 
