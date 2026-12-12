@@ -86,6 +86,7 @@ def test_personal_encrypted_at_rest(built, dsn):
     crew = _q(dsn, "SELECT properties->'workers' FROM objects WHERE object_type='Incident' AND properties->'workers' IS NOT NULL AND jsonb_typeof(properties->'workers')='string' LIMIT 1")
     assert isinstance(json.loads(decrypt(KEY, "Incident", "workers", crew[0][0])), list)
     assert _q(dsn, "SELECT jsonb_typeof(properties->'factors') FROM objects WHERE object_type='SafetyRisk' LIMIT 1")[0][0] == "array"
+    assert _q(dsn, "SELECT properties->>'computedAt' FROM objects WHERE object_type='SafetyRisk' LIMIT 1")[0][0].endswith("+08:00")
     assert _q(dsn, "SELECT properties->>'at' FROM objects WHERE object_type='SensorReading' LIMIT 1")[0][0].endswith("+08:00")
 
 

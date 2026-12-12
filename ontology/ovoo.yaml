@@ -151,6 +151,7 @@ objectTypes:
       score: {column: score, type: double, nullable: false}
       factors: {column: factors, type: 'string[]', nullable: false}
       sourceRecords: {column: source_records, type: 'string[]', nullable: false}
+      computedAt: {column: computed_at, type: timestamp, nullable: false}
   - apiName: Recommendation
     displayName: {en: Recommendation, mn: Зөвлөмж}
     primaryKey: recId
