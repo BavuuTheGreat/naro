@@ -78,8 +78,8 @@ public class PolicyGate {
         boolean caseOk = caseId != null && db.sql("""
                 select count(*) from cases
                 where case_id = ? and status = 'APPROVED' and purpose = ? and expires_at > now()
-                  and approved_by is not null and approved_by <> requested_by""")
-                .param(caseId).param(purpose).query(Integer.class).single() == 1;
+                  and approved_by is not null and approved_by <> requested_by and requested_by = ?""")
+                .param(caseId).param(purpose).param(userId).query(Integer.class).single() == 1;
         if (!caseOk) throw deny(userId, rawPurpose, rawCase, 403, "CASE_REQUIRED");
         return new RequestContext(userId, roles, workerId, purpose, Optional.of(caseId));
     }

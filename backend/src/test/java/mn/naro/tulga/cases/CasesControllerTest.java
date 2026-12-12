@@ -55,11 +55,13 @@ class CasesControllerTest extends TrustTestBase {
                         "role", "driver", "siteId", "S1"))).update();
         dual();
         owner().sql("insert into users(user_id, display_name, roles) values ('so.two', 'SO two', '{safety_officer}') on conflict do nothing").update();
+        owner().sql("insert into users(user_id, display_name, roles) values ('ca.two', 'CA two', '{case_approver}') on conflict do nothing").update();
     }
 
     @org.junit.jupiter.api.AfterEach
     void unseed() { // the shared DB is also read by other test classes
         owner().sql("delete from objects where pk = ?").param(W).update();
+        owner().sql("delete from users where user_id in ('dual', 'so.two', 'ca.two')").update();
     }
 
     void dual() { // requester AND case_approver: must still not self-approve
@@ -143,7 +145,7 @@ class CasesControllerTest extends TrustTestBase {
         String id = open("so.bat");
         call("POST", "/v1/cases/" + id + "/approve", "ca.oyun", null);
         assertThat(send("GET", "objects/Worker/" + W, "so.bat", INV, id, null).status()).isEqualTo(200);
-        assertThat(call("POST", "/v1/cases/" + id + "/close", "sup.tuya", null).status()).isEqualTo(403);
+        assertThat(call("POST", "/v1/cases/" + id + "/close", "sup.tuya", null).status()).isEqualTo(404);
         assertThat(call("POST", "/v1/cases/" + id + "/close", "so.bat", null).status()).isEqualTo(200);
         assertThat(call("POST", "/v1/cases/" + id + "/close", "so.bat", null).status()).isEqualTo(409);
         assertThat(send("GET", "objects/Worker/" + W, "so.bat", INV, id, null).status()).isEqualTo(403);
@@ -209,5 +211,81 @@ class CasesControllerTest extends TrustTestBase {
         assertThat(r.status()).isEqualTo(403);
         assertThat(call("POST", "/v1/broad-queries", "dual", "{\"reason\":\"r\"}").status()).isEqualTo(400);
         assertThat(call("POST", "/v1/broad-queries", "dual", "{\"objectSet\":" + base("Worker") + ",\"reason\":\"\"}").status()).isEqualTo(400);
+    }
+
+    String denied(String user, String action, String id) {
+        return owner().sql("select detail::text from audit_log where action = 'access.denied' and user_id = ? and detail->>'action' = ? and detail->>'id' = ?")
+                .param(user).param(action).param(id).query(String.class).optional().orElse(null);
+    }
+
+    @Test
+    void close_by_other_case_approver_404_same_as_missing() {
+        String id = open("so.bat");
+        call("POST", "/v1/cases/" + id + "/approve", "ca.oyun", null);
+        var r = call("POST", "/v1/cases/" + id + "/close", "ca.two", null);
+        var missing = call("POST", "/v1/cases/CASE-NOPE/close", "ca.two", null);
+        assertThat(r.status()).isEqualTo(404);
+        assertThat(r.body()).isEqualTo("{\"error\":\"NOT_FOUND\"}").isEqualTo(missing.body());
+        assertThat(denied("ca.two", "case.close", id)).isNotNull();
+        assertThat(call("POST", "/v1/cases/" + id + "/close", "ca.oyun", null).status()).isEqualTo(200); // the approver may
+    }
+
+    @Test
+    void case_usable_only_by_its_requester() {
+        String id = open("so.bat");
+        call("POST", "/v1/cases/" + id + "/approve", "ca.oyun", null);
+        var r = send("GET", "objects/Worker/" + W, "so.two", INV, id, null);
+        assertThat(r.status()).isEqualTo(403);
+        assertThat(r.body()).isEqualTo("{\"error\":\"CASE_REQUIRED\"}");
+        assertThat(owner().sql("select count(*) from audit_log where action = 'access.denied' and user_id = 'so.two' and case_id = ?")
+                .param(id).query(Integer.class).single()).isEqualTo(1);
+        assertThat(send("GET", "objects/Worker/" + W, "so.bat", INV, id, null).status()).isEqualTo(200);
+    }
+
+    @Test
+    void denied_approvals_are_audited() {
+        String id = open("dual");
+        assertThat(call("POST", "/v1/cases/" + id + "/approve", "dual", null).status()).isEqualTo(403); // self
+        assertThat(denied("dual", "case.approve", id)).contains("FORBIDDEN");
+        String id2 = open("so.bat");
+        assertThat(call("POST", "/v1/cases/" + id2 + "/approve", "sup.tuya", null).status()).isEqualTo(403); // role
+        assertThat(denied("sup.tuya", "case.approve", id2)).isNotNull();
+
+        var req = call("POST", "/v1/broad-queries", "so.two", "{\"objectSet\":" + base("Worker") + ",\"reason\":\"r\"}");
+        String rid = req.json().get("requestId").asString();
+        assertThat(call("POST", "/v1/broad-queries/" + rid + "/approve", "so.two", null).status()).isEqualTo(403); // role
+        assertThat(denied("so.two", "broadquery.approve", rid)).isNotNull();
+        var req2 = call("POST", "/v1/broad-queries", "dual", "{\"objectSet\":" + base("Worker") + ",\"reason\":\"r\"}");
+        String rid2 = req2.json().get("requestId").asString();
+        assertThat(call("POST", "/v1/broad-queries/" + rid2 + "/approve", "dual", null).status()).isEqualTo(403); // self
+        assertThat(denied("dual", "broadquery.approve", rid2)).isNotNull();
+    }
+
+    @Test
+    void broad_query_list_audited_and_strict() {
+        owner().sql("insert into broad_query_requests(request_id, query_hash, object_set, requested_by, reason) values ('BQ-NULLREASON', 'h', '{\"type\":\"base\"}'::jsonb, 'so.two', null) on conflict do nothing").update();
+        var r = call("GET", "/v1/broad-queries?status=pending", "rev.bold", null);
+        assertThat(r.status()).isEqualTo(200);
+        JsonNode row = null;
+        for (JsonNode n : r.json()) if (n.get("requestId").asString().equals("BQ-NULLREASON")) row = n;
+        assertThat(row).isNotNull();
+        assertThat(row.get("reason").isNull()).isTrue();
+        var a = owner().sql("select flagged, result_count from audit_log where action = 'broadquery.list' and user_id = 'rev.bold' order by seq desc limit 1")
+                .query().singleRow();
+        assertThat(a.get("flagged")).isEqualTo(true);
+        assertThat((Integer) a.get("result_count")).isEqualTo(r.json().size());
+        assertThat(call("GET", "/v1/broad-queries?status=BOGUS", "rev.bold", null).status()).isEqualTo(400);
+        owner().sql("delete from broad_query_requests where request_id = 'BQ-NULLREASON'").update();
+    }
+
+    @Test
+    void duplicate_id_retried_then_gives_up() {
+        int[] n = {0};
+        assertThat(CaseService.retryOnDuplicate(() -> {
+            if (++n[0] < 3) throw new org.springframework.dao.DuplicateKeyException("dup");
+            return "ok";
+        })).isEqualTo("ok");
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DuplicateKeyException.class,
+                () -> CaseService.retryOnDuplicate(() -> { throw new org.springframework.dao.DuplicateKeyException("dup"); }));
     }
 }

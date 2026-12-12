@@ -1,8 +1,11 @@
 package mn.naro.tulga.cases;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import mn.naro.tulga.audit.AuditEntry;
 import mn.naro.tulga.audit.AuditLog;
@@ -45,18 +48,22 @@ class BroadQueryController {
         JsonNode set = b.get("objectSet");
         if (set == null || !set.isObject() || !set.path("type").isString()) throw CaseService.bad();
         String hash = new ObjectSetJson(set).hash(); // same canonical hash BroadQueryGuard looks up
-        String id = "BQ-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        return tx.execute(s -> {
+        return CaseService.retryOnDuplicate(() -> tx.execute(s -> {
+            String id = "BQ-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
             db.sql("insert into broad_query_requests(request_id, query_hash, object_set, requested_by, reason) values (?, ?, ?::jsonb, ?, ?)")
                     .param(id).param(hash).param(CaseService.JSON.writeValueAsString(set)).param(ctx.userId()).param(reason).update();
             log(ctx, "broadquery.request", id, hash);
             return Map.of("requestId", id, "queryHash", hash, "status", "PENDING");
-        });
+        }));
     }
 
     @PostMapping("/{id}/approve")
     Map<String, Object> approve(HttpServletRequest req, @PathVariable String id) {
         RequestContext ctx = gate.identify(req);
+        return CaseService.auditDenial(audit, ctx, "broadquery.approve", id, () -> approveTx(ctx, id));
+    }
+
+    private Map<String, Object> approveTx(RequestContext ctx, String id) {
         if (!ctx.roles().contains("reviewer")) throw CaseService.forbidden();
         return tx.execute(s -> {
             var r = db.sql("select requested_by, status, query_hash from broad_query_requests where request_id = ? for update")
@@ -75,13 +82,26 @@ class BroadQueryController {
     List<Map<String, Object>> list(HttpServletRequest req, @RequestParam(defaultValue = "PENDING") String status) {
         RequestContext ctx = gate.identify(req);
         if (!ctx.roles().contains("reviewer")) throw CaseService.forbidden();
-        return db.sql("""
-                select request_id, requested_by, reason, query_hash, object_set::text, created_at
-                from broad_query_requests where status = ? order by created_at, request_id""")
-                .param(status.toUpperCase()).query((rs, i) -> Map.<String, Object>of("requestId", rs.getString(1),
-                        "requestedBy", rs.getString(2), "reason", String.valueOf(rs.getString(3)), "queryHash", rs.getString(4),
-                        "objectSet", CaseService.JSON.readTree(rs.getString(5)), "createdAt", rs.getTimestamp(6).toInstant().toString()))
-                .list();
+        String st = status.toUpperCase(Locale.ROOT);
+        if (!Set.of("PENDING", "APPROVED").contains(st)) throw CaseService.bad();
+        return tx.execute(s -> {
+            List<Map<String, Object>> rows = db.sql("""
+                    select request_id, requested_by, reason, query_hash, object_set::text, created_at
+                    from broad_query_requests where status = ? order by created_at, request_id""")
+                    .param(st).query((rs, i) -> {
+                        Map<String, Object> m = new LinkedHashMap<>();
+                        m.put("requestId", rs.getString(1));
+                        m.put("requestedBy", rs.getString(2));
+                        m.put("reason", rs.getString(3));
+                        m.put("queryHash", rs.getString(4));
+                        m.put("objectSet", CaseService.JSON.readTree(rs.getString(5)));
+                        m.put("createdAt", rs.getTimestamp(6).toInstant().toString());
+                        return m;
+                    }).list();
+            audit.append(new AuditEntry(ctx.userId(), "broadquery.list", null, null, null, rows.size(), null, true,
+                    Map.of("status", st)), List.of());
+            return rows;
+        });
     }
 
     private void log(RequestContext ctx, String action, String requestId, String hash) {
