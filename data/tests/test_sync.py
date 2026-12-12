@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import os
 import uuid
@@ -8,7 +9,7 @@ import pytest
 
 from naro_data.fieldcrypto import decrypt
 from naro_data.lineage import PostgresLineageStore
-from naro_data.ontology import load_ontology
+from naro_data.ontology import Ontology, load_ontology
 from naro_data.pipelines.ovoo import run_all
 from naro_data.pipelines.ovoo.clean import CLEAN_TRANSFORMS
 from naro_data.pipelines.ovoo.ingest import ingest_all
@@ -24,11 +25,12 @@ V1 = ROOT / "backend" / "src" / "main" / "resources" / "db" / "migration" / "V1_
 KEY = b"k" * 32
 
 BASE_DSN = os.environ.get("NARO_PG_DSN")
-pytestmark = pytest.mark.skipif(not BASE_DSN, reason="NARO_PG_DSN unset (run `make up` in deploy/)")
 
 
 @pytest.fixture(scope="module")
 def dsn():
+    if not BASE_DSN:
+        pytest.skip("NARO_PG_DSN unset (run `make up` in deploy/)")
     schema = "naro_test_" + uuid.uuid4().hex[:8]
     with psycopg.connect(BASE_DSN, autocommit=True) as c:
         c.execute(f"CREATE SCHEMA {schema}")
@@ -59,8 +61,11 @@ def _q(dsn, sql, *a):
 
 def test_sync_idempotent(built, dsn):
     s1 = sync_objects(built, ONTO, dsn, KEY)
+    names = lambda: {pk: decrypt(KEY, "Worker", "fullName", v) for pk, v in _q(dsn, "SELECT pk, properties->>'fullName' FROM objects WHERE object_type='Worker'")}  # noqa: E731
+    n1 = names()
     n = _q(dsn, "SELECT count(*) FROM objects")[0][0]
     s2 = sync_objects(built, ONTO, dsn, KEY)
+    assert names() == n1 and n1
     assert s1.upserted == s2.upserted == n > 0
     assert s1.deleted == s2.deleted == 0
     assert _q(dsn, "SELECT count(*) FROM objects")[0][0] == n
@@ -109,3 +114,40 @@ def test_run_all_refuses_without_key(monkeypatch):
     with pytest.raises(SystemExit) as e:
         run_all.main(["--samples", "x", "--pg", "postgresql://unused"])
     assert "32 bytes" in str(e.value.code)
+
+
+def _site_onto(dataset):
+    site = dataclasses.replace(ONTO.object_types["Site"], backing_dataset=dataset)
+    return Ontology({"Site": site}, [], [])
+
+
+def test_missing_clean_table_raises(built, dsn):
+    with pytest.raises(ValueError, match="no_such_table"):
+        sync_objects(built, _site_onto("no_such_table"), dsn, KEY)
+
+
+def test_table_without_snapshot_raises(built, dsn):
+    built.sql("CREATE TABLE IF NOT EXISTS naro.clean.nosnap (site_id string) USING iceberg")
+    with pytest.raises(ValueError, match="nosnap"):
+        sync_objects(built, _site_onto("nosnap"), dsn, KEY)
+
+
+def test_empty_table_needs_allow_empty(built, dsn):
+    sync_objects(built, ONTO, dsn, KEY)
+    built.sql("CREATE OR REPLACE TABLE naro.clean.empty_sites USING iceberg AS SELECT * FROM naro.clean.sites WHERE 1 = 0")
+    n = _q(dsn, "SELECT count(*) FROM objects WHERE object_type='Site'")[0][0]
+    assert n > 0
+    with pytest.raises(ValueError, match="empty"):
+        sync_objects(built, _site_onto("empty_sites"), dsn, KEY)
+    assert _q(dsn, "SELECT count(*) FROM objects WHERE object_type='Site'")[0][0] == n
+    s = sync_objects(built, _site_onto("empty_sites"), dsn, KEY, allow_empty=True)
+    assert s.deleted == n
+    assert _q(dsn, "SELECT count(*) FROM objects WHERE object_type='Site'")[0][0] == 0
+
+
+def test_non_json_values_rejected():
+    from decimal import Decimal
+    from naro_data.pipelines.ovoo.sync import _dump
+    for bad in (float("nan"), float("inf"), Decimal("1.5")):
+        with pytest.raises(ValueError, match="Site.x"):
+            _dump(bad, "Site.x")
