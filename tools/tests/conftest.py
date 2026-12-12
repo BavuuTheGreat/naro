@@ -44,14 +44,23 @@ def warehouse(spark):
     return spark.conf.get("spark.sql.catalog.naro.warehouse")
 
 
-@pytest.fixture(scope="session")
-def ns(spark):
-    n = "t_" + uuid.uuid4().hex[:8]  # unique per session; dropped at the end
+def _namespace(spark, prefix):
+    n = prefix + uuid.uuid4().hex[:8]  # unique per session; dropped at the end
     spark.sql(f"CREATE NAMESPACE naro.{n}")
     yield n
     for t in spark.sql(f"SHOW TABLES IN naro.{n}").collect():
         spark.sql(f"DROP TABLE naro.{n}.{t.tableName} PURGE")
     spark.sql(f"DROP NAMESPACE naro.{n}")
+
+
+@pytest.fixture(scope="session")
+def ns(spark):
+    yield from _namespace(spark, "t_")
+
+
+@pytest.fixture(scope="session")
+def rns(spark):
+    yield from _namespace(spark, "r_")
 
 
 @pytest.fixture

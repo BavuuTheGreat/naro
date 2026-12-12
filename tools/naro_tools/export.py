@@ -8,6 +8,7 @@ from pathlib import Path
 import psycopg
 
 from naro_data.catalog import spark_session
+from naro_tools.common import namespace
 from naro_tools.verify_audit import GENESIS, chain, iso
 
 NOTICE = """# Key notice
@@ -15,6 +16,12 @@ NOTICE = """# Key notice
 Personal fields in objects/*.jsonl are exported exactly as stored: AES-256-GCM tokens (`enc:v1:...`).
 Naro does not hold the key. You, the customer, hold `NARO_FIELD_KEY` (base64, 32 bytes); without it these
 fields cannot be read, by anyone. AAD for each token is `<ObjectType>:<property>`.
+
+datasets/<namespace>/<table>/*.parquet (the raw and clean layers) are CLEAR TEXT: they hold personal data
+unencrypted. Protect them accordingly.
+
+Source systems outside this platform (for example the original CSV files) are yours to erase; per-worker
+erasure here covers the platform only.
 
 audit/audit_log.jsonl is the full audit chain; `detail` is Postgres' jsonb text rendering, kept verbatim so the
 chain can be re-verified independently. audit/head.json is the chain head at export time.
@@ -27,7 +34,8 @@ def main(argv=None) -> int:
     ap.add_argument("--warehouse", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--mode", choices=["local", "rest"], default="rest")
-    ap.add_argument("--namespace", default="clean")
+    ap.add_argument("--namespace", default="clean", type=namespace)
+    ap.add_argument("--raw-namespace", default="raw", type=namespace)
     ap.add_argument("--actor", default="naro-tools")
     a = ap.parse_args(argv)
     out = Path(a.out)
@@ -36,8 +44,9 @@ def main(argv=None) -> int:
     (out / "KEY_NOTICE.md").write_text(NOTICE)
 
     spark = spark_session(a.mode, a.warehouse)
-    for t in spark.sql(f"SHOW TABLES IN naro.{a.namespace}").collect():
-        spark.table(f"naro.{a.namespace}.{t.tableName}").write.mode("overwrite").parquet(str(out / "datasets" / t.tableName))
+    for ns in (a.raw_namespace, a.namespace):
+        for t in spark.sql(f"SHOW TABLES IN naro.{ns}").collect():
+            spark.table(f"naro.{ns}.{t.tableName}").write.mode("overwrite").parquet(str(out / "datasets" / ns / t.tableName))
 
     with psycopg.connect(a.pg) as conn:
         files, total = {}, 0

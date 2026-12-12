@@ -30,7 +30,7 @@ def chain(conn):
     """Yield (row, ok) in seq order; ok=False means this row breaks the chain (checking continues from it)."""
     prev, prev_seq = GENESIS, None
     for r in conn.execute(_ROWS):
-        good = (bytes(r[11]) == prev and (prev_seq is None or r[0] == prev_seq + 1)
+        good = (bytes(r[11]) == prev and (prev_seq is None or r[0] > prev_seq)
                 and bytes(r[12]) == hashlib.sha256(prev + canonical(r).encode()).digest())
         yield r, good
         prev, prev_seq = bytes(r[12]), r[0]
@@ -55,7 +55,8 @@ def main(argv=None) -> int:
     with psycopg.connect(a.pg) as conn:
         n, head, bad = verify(conn)
         if bad is None and a.check_anchor:
-            anc = json.load(open(a.check_anchor))
+            with open(a.check_anchor) as f:
+                anc = json.load(f)
             row = conn.execute("SELECT hash FROM audit_log WHERE seq = %s", (anc["seq"],)).fetchone()
             if row is None or bytes(row[0]).hex() != anc["hash"]:
                 bad = anc["seq"]  # row deleted or rewritten since the anchor
@@ -64,7 +65,8 @@ def main(argv=None) -> int:
         return 1
     hx = bytes(head[12]).hex() if head else GENESIS.hex()
     if a.anchor:
-        json.dump({"seq": head[0] if head else 0, "hash": hx, "at": iso(head[1]) if head else None}, open(a.anchor, "w"))
+        with open(a.anchor, "w") as f:
+            json.dump({"seq": head[0] if head else 0, "hash": hx, "at": iso(head[1]) if head else None}, f)
     print(f"OK {n} head={hx}")
     return 0
 

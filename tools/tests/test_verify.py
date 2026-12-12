@@ -74,3 +74,15 @@ def test_verify_ok_and_broken(dsn, conn, tmp_path, capsys):
 
 def test_python_chain_matches_sql_verify(dsn, conn):
     assert conn.execute("select naro_audit_verify()").fetchone()[0] is None
+
+
+def test_rolled_back_append_leaves_gap_but_verifies(dsn, conn, capsys):
+    _append(conn)
+    conn.execute("begin")
+    _append(conn, action="rolled_back")
+    conn.execute("rollback")
+    _append(conn)
+    gaps = conn.execute("select count(*) from (select seq - lag(seq) over (order by seq) d from audit_log) x where d > 1").fetchone()[0]
+    assert gaps >= 1
+    assert verify_audit.main(["--pg", dsn]) == 0
+    assert capsys.readouterr().out.startswith("OK ")
