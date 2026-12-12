@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Footer } from "@/components/common/Footer";
 import { Frame } from "@/components/common/Frame";
 import { GlitchText } from "@/components/common/GlitchText";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { Nav } from "@/components/landing/Nav";
+import { latest } from "@/data/ovoo/guards";
 import { ovooSource } from "@/data/ovoo/api";
 import { useI18n } from "@/lib/i18n";
-import { DEV_WORKERS, HistoryError, demoEntries, fetchHistory, formatEntries, type Page, type RawEntry } from "./history";
+import { DEV_WORKERS, HistoryError, demoEntries, fetchHistory, formatEntries, runLatest, type Page, type RawEntry } from "./history";
 
 const KEY = "naro-dev-user"; // dev sign-in only, per tab
 const subs = new Set<() => void>();
@@ -25,19 +26,19 @@ export function PortalPage() {
   const [state, setState] = useState<"idle" | "loading" | "ok" | "forbidden" | "error">(demo ? "ok" : "idle");
   const [now, setNow] = useState(() => Date.now());
 
+  const guard = useRef(latest()).current; // drops pages that answer after a user switch, sign-out or newer request
   const signIn = (u: string | null) => {
     try { if (u) sessionStorage.setItem(KEY, u); else sessionStorage.removeItem(KEY); } catch { /* not persisted */ }
-    setRaw([]); setNext(null); setState("idle"); subs.forEach((f) => f());
+    guard.cancel(); setRaw([]); setNext(null); setState("idle"); subs.forEach((f) => f());
   };
   const apply = (token: string | null) => (p: Page) => { setRaw((r) => (token ? [...r, ...p.data] : p.data)); setNext(p.nextPageToken); setNow(Date.now()); setState("ok"); };
   const fail = (e: unknown) => setState(e instanceof HistoryError && e.status === 403 ? "forbidden" : "error");
-  const again = (u: string, token: string | null) => { setState("loading"); fetchHistory(u, token).then(apply(token), fail); };
+  const again = (u: string, token: string | null) => { setState("loading"); void runLatest(guard, () => fetchHistory(u, token), apply(token), fail); };
   useEffect(() => {
     if (demo || !user) return;
-    let live = true;
-    fetchHistory(user, null).then((p) => live && apply(null)(p), (e) => live && fail(e));
-    return () => { live = false; };
-  }, [demo, user]);
+    void runLatest(guard, () => fetchHistory(user, null), apply(null), fail);
+    return () => guard.cancel();
+  }, [demo, user]); // eslint-disable-line react-hooks/exhaustive-deps -- apply/fail only set state
 
   const rows = formatEntries(raw, now, lang);
   const th = "label-mono px-3.5 py-2 text-left font-normal";
@@ -54,7 +55,7 @@ export function PortalPage() {
           </div>
         </section>
         <section className="mx-auto max-w-[1280px] px-5 py-12 md:px-8 md:py-16">
-          {!demo && !user ? (
+          {!demo && !user ? (process.env.NODE_ENV === "production" ? null : (
             <Frame tag={t("portal.signin")} className="max-w-md">
               <div className="space-y-4 p-4">
                 <p className="text-[13px] text-muted">{t("portal.signin.note")}</p>
@@ -63,7 +64,7 @@ export function PortalPage() {
                 </div>
               </div>
             </Frame>
-          ) : (
+          )) : (
             <Frame tag={demo ? t("portal.example") : `${t("portal.signin")} · ${user}`} status={!demo ? <button onClick={() => signIn(null)} className="label-mono hover:text-fg">{t("portal.signout")}</button> : undefined}>
               {demo && <p className="border-b border-line px-3.5 py-2 text-[13px] text-muted">{t("portal.example.note")}</p>}
               {state === "forbidden" && <p role="alert" className="p-6 text-[15px]">{t("portal.err.forbidden")}</p>}
@@ -78,6 +79,7 @@ export function PortalPage() {
               {rows.length > 0 && (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[720px] text-[14px]">
+                    <caption className="sr-only">{t("portal.title")}</caption>
                     <thead className="border-b border-line"><tr>{(["when", "who", "what", "purpose", "case"] as const).map((c) => <th key={c} scope="col" className={th}>{t(`portal.${c}`)}</th>)}</tr></thead>
                     <tbody className="divide-y divide-line">
                       {rows.map((r) => (

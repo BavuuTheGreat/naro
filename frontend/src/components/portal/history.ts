@@ -1,5 +1,6 @@
 // Worker access history: wire shape, plain-word labels, Ulaanbaatar time. Backend: GET /v1/me/access-history (role worker only).
 import { PURPOSES } from "@/data/ovoo/adapters";
+import type { latest } from "@/data/ovoo/guards";
 import type { Lang } from "@/lib/i18n";
 
 export interface RawEntry { at: string; accessorName: string; accessorRoles: string[]; action: string; purpose: string; caseId: string | null; objectType: string }
@@ -34,7 +35,9 @@ export const purposeLabel = (p: string, l: Lang) => { const x = PURPOSES.find((q
 const p2 = (n: number) => String(n).padStart(2, "0");
 /** Asia/Ulaanbaatar is UTC+8 with no DST. */
 export const whenUb = (iso: string) => {
-  const d = new Date(Date.parse(iso) + 8 * 3600_000);
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return iso;
+  const d = new Date(ms + 8 * 3600_000);
   return `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
 };
 export function relative(ms: number, now: number, l: Lang): string {
@@ -70,3 +73,9 @@ export const demoEntries = (): RawEntry[] => [
   { at: ago(60 * 20), accessorName: "Supervisor Tuya", accessorRoles: ["supervisor"], action: "objects.search", purpose: "mine_safety", caseId: null, objectType: "Incident" },
   { at: ago(60 * 24 * 3), accessorName: "Ops Manager Ganaa", accessorRoles: ["ops_manager"], action: "ai.recommend", purpose: "operations", caseId: null, objectType: "SafetyRisk" },
 ];
+
+/** Run a load; hand the result to ok/err only if no newer begin() or cancel() happened meanwhile (user switch, sign-out, newer request). */
+export async function runLatest(guard: ReturnType<typeof latest>, load: () => Promise<Page>, ok: (p: Page) => void, err: (e: unknown) => void): Promise<void> {
+  const t = guard.begin();
+  try { const p = await load(); if (guard.isCurrent(t)) ok(p); } catch (e) { if (guard.isCurrent(t)) err(e); }
+}

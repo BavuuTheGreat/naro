@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { actionLabel, formatEntries, relative, roleLabel, whenUb, type RawEntry } from "./history";
+import { latest } from "@/data/ovoo/guards";
+import { actionLabel, formatEntries, relative, roleLabel, runLatest, whenUb, type Page, type RawEntry } from "./history";
 import { pEn, pMn } from "@/lib/portal-strings";
 
 const now = Date.parse("2026-12-11T10:00:00Z");
@@ -31,4 +32,20 @@ describe("access history", () => {
     expect(actionLabel("nope", "mn")).toBe("nope");
   });
   it("has same keys in EN and MN", () => expect(Object.keys(pMn).sort()).toEqual(Object.keys(pEn).sort()));
+  it("whenUb returns raw string when unparsable", () => expect(whenUb("not a date")).toBe("not a date"));
+  it("late_page_for_previous_user_is_ignored", async () => {
+    const guard = latest();
+    const shown: string[] = [];
+    const page = (n: string): Page => ({ data: [], nextPageToken: n });
+    const fetchFor = (n: string, ms: number) => () => new Promise<Page>((r) => setTimeout(() => r(page(n)), ms));
+    const a = runLatest(guard, fetchFor("A", 30), (p) => shown.push(p.nextPageToken!), () => shown.push("err"));
+    guard.cancel(); // sign-in switch to B
+    const b = runLatest(guard, fetchFor("B", 5), (p) => shown.push(p.nextPageToken!), () => shown.push("err"));
+    await Promise.all([a, b]);
+    expect(shown).toEqual(["B"]);
+    const c = runLatest(guard, () => Promise.reject(new Error("x")), () => shown.push("ok"), () => shown.push("err"));
+    guard.cancel();
+    await c;
+    expect(shown).toEqual(["B"]); // late errors dropped too
+  });
 });
