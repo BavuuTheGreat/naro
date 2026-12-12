@@ -223,7 +223,21 @@ class ObjectsControllerTest extends ObjectsTestBase {
         assertThat(a.get("flagged")).isEqualTo(true);
         assertThat(a.get("action")).isEqualTo("objects.search");
         assertThat(a.get("result_count")).isEqualTo(2);
-        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(2);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isZero(); // approved runs are exempt
+    }
+
+    @Test
+    void approved_broad_query_is_exempt_from_rate_limit() {
+        String set = "{\"type\":\"filter\",\"objectSet\":" + base("Worker")
+                + ",\"where\":{\"type\":\"eq\",\"field\":\"role\",\"value\":\"tester\"}}";
+        request("BQ-40", set, SO, "rev.bold", "APPROVED");
+        var r = load(SO, INV, CASE, "{\"objectSet\":" + set + ",\"pageSize\":500}");
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.json().get("data")).hasSize(40);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isZero();
+        long seq = owner().sql("select max(seq) from audit_log where user_id = ?").param(SO).query(Long.class).single();
+        assertThat(owner().sql("select flagged from audit_log where seq = ?").param(seq).query(Boolean.class).single()).isTrue();
+        assertThat(owner().sql("select count(*) from audit_subjects where seq = ?").param(seq).query(Integer.class).single()).isEqualTo(40);
     }
 
     @Test

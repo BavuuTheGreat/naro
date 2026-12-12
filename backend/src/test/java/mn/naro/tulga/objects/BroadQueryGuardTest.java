@@ -52,4 +52,15 @@ class BroadQueryGuardTest extends ObjectsTestBase {
         assertThat(a.get().requestId()).isEqualTo("BQ-G1");
         assertThatThrownBy(() -> guard.check(ctx, set(personal))).isInstanceOf(PolicyException.class);
     }
+
+    @Test
+    void incident_workers_bound_needs_the_incident_stage_own_pin() {
+        String own = "{\"type\":\"searchAround\",\"objectSet\":" + eq(base("Incident"), "incidentId", "I-1") + ",\"link\":\"Worker\"}";
+        assertThat(guard.check(ctx, set(own))).isEmpty();
+        // pinned Worker -> its incidents -> their workers: the incident stage only inherited a bound
+        String chain = "{\"type\":\"searchAround\",\"objectSet\":{\"type\":\"searchAround\",\"objectSet\":"
+                + eq(base("Worker"), "workerId", "W-0001") + ",\"link\":\"Incident\"},\"link\":\"Worker\"}";
+        assertThatThrownBy(() -> guard.check(ctx, set(chain))).isInstanceOfSatisfying(PolicyException.class,
+                e -> assertThat(e.code()).isEqualTo("BROAD_QUERY_NOT_APPROVED"));
+    }
 }

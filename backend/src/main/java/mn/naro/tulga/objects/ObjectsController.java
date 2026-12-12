@@ -178,7 +178,8 @@ class ObjectsController {
         for (String[] r : rows) data.add(shape(ctx, type, r[0], JSON.readValue(r[1], Map.class), selected, subjects, lookups));
 
         if (guard.filtersOnWorkerPersonal(osj)) lookups.addAll(subjects); // matching on a phone is a lookup of that worker
-        if (!lookups.isEmpty() && !limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
+        // an approved (two-person) broad run is exempt: it is flagged and fully audited instead
+        if (approval.isEmpty() && !lookups.isEmpty() && !limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
             throw denied(ctx, type, 429, "RATE_LIMITED");
         }
         audit(ctx, action, type, data.size(), osj, approval, subjects);
@@ -285,7 +286,7 @@ class ObjectsController {
         if (idExpr != null && (type.apiName().equals("Worker") || guard.filtersOnWorkerPersonal(osj))) {
             lookups.addAll(db.sql("select distinct " + idExpr + " from (" + c.sql().sql() + ") o where " + idExpr
                     + " is not null limit " + (RateLimiter.LIMIT + 1)).params(c.sql().params()).query(String.class).list());
-            if (!limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
+            if (approval.isEmpty() && !limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
                 throw denied(ctx, type, 429, "RATE_LIMITED");
             }
         }

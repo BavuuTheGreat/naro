@@ -63,7 +63,7 @@ abstract class ObjectsTestBase extends TrustTestBase {
         put("Worker", "W-0003", Map.of("workerId", "W-0003", "fullName", enc("Worker", "fullName", "Тэмүүлэн"),
                 "registerNumber", enc("Worker", "registerNumber", "ЖД11223344"), "phone", enc("Worker", "phone", "70001234"),
                 "role", "pilot", "siteId", "S1"));
-        for (int i = 0; i < 35; i++) { // W-1000..W-1034, for rate-limit tests
+        for (int i = 0; i < 40; i++) { // W-1000..W-1039, for rate-limit tests
             String id = "W-" + (1000 + i);
             put("Worker", id, Map.of("workerId", id, "fullName", enc("Worker", "fullName", "Ажилтан " + i),
                     "registerNumber", enc("Worker", "registerNumber", "АА000000" + (10 + i)), "phone", enc("Worker", "phone", "9000" + (1000 + i)),

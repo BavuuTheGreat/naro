@@ -51,7 +51,7 @@ public class BroadQueryGuard {
      * bounded by a primary-key pin (eq, or in over at most 30 ids); carried = an earlier stage was exposed, a later
      * pin does not undo that. Non-Worker stages derived from a bounded stage stay bounded; Worker stages are bounded only by their own pk pin or via Incident.workers from a pinned incident.
      */
-    private record Walk(String type, boolean bounded, boolean exposed, boolean carried, boolean workerPersonalFilter) {
+    private record Walk(String type, boolean bounded, boolean pinned, boolean exposed, boolean carried, boolean workerPersonalFilter) {
         boolean broad() { return exposed || carried; }
     }
 
@@ -59,15 +59,16 @@ public class BroadQueryGuard {
         switch (n.path("type").asString("")) {
             case "base" -> {
                 String t = n.path("objectType").asString("");
-                return new Walk(t, false, t.equals("Worker"), false, false);
+                return new Walk(t, false, false, t.equals("Worker"), false, false);
             }
             case "filter" -> {
                 Walk in = walk(n.get("objectSet"));
                 var type = ontology.objectType(in.type()).orElseThrow();
                 JsonNode w = n.get("where");
                 boolean touches = WhereJson.touchesPersonal(w, type);
-                boolean bounded = in.bounded() || WhereJson.pinsPrimaryKey(w, type.primaryKey());
-                return new Walk(in.type(), bounded, !bounded && (in.exposed() || touches), in.carried(),
+                boolean pins = WhereJson.pinsPrimaryKey(w, type.primaryKey());
+                boolean bounded = in.bounded() || pins;
+                return new Walk(in.type(), bounded, in.pinned() || pins, !bounded && (in.exposed() || touches), in.carried(),
                         in.workerPersonalFilter() || (touches && in.type().equals("Worker")));
             }
             case "searchAround" -> {
@@ -75,14 +76,15 @@ public class BroadQueryGuard {
                 String target = ObjectSetCompiler.resolveLink(ontology, in.type(), n.path("link").asString("")).orElseThrow().targetName();
                 boolean toWorker = target.equals("Worker");
                 // the only bounded way into Worker: Incident.workers from an incident pinned by pk
-                boolean bounded = toWorker ? in.bounded() && in.type().equals("Incident") : in.bounded();
-                return new Walk(target, bounded, toWorker && !bounded, in.carried() || in.exposed(), in.workerPersonalFilter());
+                // pinned = the incident stage's OWN pk pin, not a bound inherited from earlier stages
+                boolean bounded = toWorker ? in.pinned() && in.type().equals("Incident") : in.bounded();
+                return new Walk(target, bounded, false, toWorker && !bounded, in.carried() || in.exposed(), in.workerPersonalFilter());
             }
             default -> { // union, intersect, subtract
                 Walk r = null;
                 for (JsonNode c : n.get("objectSets")) {
                     Walk k = walk(c);
-                    r = r == null ? k : new Walk(r.type(), r.bounded() && k.bounded(), r.exposed() || k.exposed(),
+                    r = r == null ? k : new Walk(r.type(), r.bounded() && k.bounded(), r.pinned() && k.pinned(), r.exposed() || k.exposed(),
                             r.carried() || k.carried(), r.workerPersonalFilter() || k.workerPersonalFilter());
                 }
                 return r;
