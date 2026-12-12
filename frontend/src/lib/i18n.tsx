@@ -3,6 +3,7 @@
 import { mkEn, mkMn } from "./marketing-strings";
 import { ovEn, ovMn } from "./ovoo-strings";
 import { ovdEn, ovdMn } from "./ovoo-app-strings";
+import { pEn, pMn } from "./portal-strings";
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 const en = {
@@ -36,6 +37,7 @@ const en = {
   ...mkEn,
   ...ovEn,
   ...ovdEn,
+  ...pEn,
 } as const;
 
 export type Key = keyof typeof en;
@@ -71,6 +73,7 @@ const mn: Record<Key, string> = {
   ...mkMn,
   ...ovMn,
   ...ovdMn,
+  ...pMn,
 };
 
 export type Lang = "en" | "mn";
