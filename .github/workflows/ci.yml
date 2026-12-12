@@ -23,6 +23,8 @@ jobs:
       - run: pip install -e "data[dev]"
       - run: python -m pytest tests
         working-directory: data
+      - if: failure()
+        run: docker compose -f deploy/docker-compose.yml logs
 
   tools:
     runs-on: ubuntu-latest
@@ -37,6 +39,8 @@ jobs:
       - run: pip install -e data -e "tools[dev]"
       - run: python -m pytest tests
         working-directory: tools
+      - if: failure()
+        run: docker compose -f deploy/docker-compose.yml logs
 
   backend:
     runs-on: ubuntu-latest
@@ -76,6 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
+      # gitleaks-action assumes a personal (non-org) repo; an org repo needs GITLEAKS_LICENSE
       - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
 
