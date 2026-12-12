@@ -19,13 +19,13 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 from naro_data.ontology import Ontology, load_ontology
+from naro_data.pipelines.ovoo import AS_OF
 from naro_data.transforms.api import Input, Output, transform_df
 
 _ONTOLOGY = Path(__file__).resolve().parents[4] / "ontology" / "ovoo.yaml"
 _TABLES = {"sensor_readings": "SensorReading", "equipment": "Equipment", "shifts": "Shift",
            "shift_assignments": "ShiftAssignment", "ground_events": "GroundEvent", "near_misses": "NearMiss"}
 _SPEED_LIMIT, _DUST_LIMIT, _TEMP_LIMIT, _LONG_HOURS = 40.0, 150.0, 105.0, 11.0
-_TZ = "Asia/Ulaanbaatar"
 
 
 def select_safe(onto: Ontology, type_name: str, df: DataFrame, *cols: str) -> DataFrame:
@@ -33,7 +33,8 @@ def select_safe(onto: Ontology, type_name: str, df: DataFrame, *cols: str) -> Da
     props = {p.column: p for p in onto.object_types[type_name].properties.values()}
     for c in cols:
         p = props[c]
-        assert not p.personal or "mine_safety" in p.reveal_purposes, f"{type_name}.{c} is personal"
+        if p.personal and "mine_safety" not in p.reveal_purposes:
+            raise ValueError(f"{type_name}.{c} is personal")
     return df.select(*cols)
 
 
@@ -100,7 +101,7 @@ def _score(t: dict[str, DataFrame], as_of: datetime, onto: Ontology) -> DataFram
 
     # OVERHEAT_REPEAT
     hot = (rd.filter((F.col("metric") == "engine_temp") & (F.col("value") > _TEMP_LIMIT))
-           .withColumn("day", F.to_date(F.from_utc_timestamp("at", _TZ)))
+           .withColumn("day", F.to_date("at"))  # day in session tz (Asia/Ulaanbaatar)
            .groupBy("equipment_id").agg(F.countDistinct("day").alias("n"), F.collect_list("reading_id").alias("ids")).filter("n >= 3"))
     heat = _out(hot, "OVERHEAT_REPEAT", "Equipment", "equipment_id", "n", 3, "separate days with engine temperature above 105 C", "SensorReading")
 
@@ -116,5 +117,5 @@ def score_risks(spark, as_of: datetime) -> DataFrame:
 
 @transform_df(Output("clean.safety_risks"), **{k: Input(f"clean.{k}") for k in _TABLES})
 def risks(**tables):
-    from naro_data.samples.ovoo import AS_OF  # computed_at = AS_OF keeps rows stable across runs
-    return _score(tables, AS_OF, load_ontology(_ONTOLOGY))
+    return _score(tables, AS_OF,  # computed_at = AS_OF keeps rows stable across runs
+                  load_ontology(_ONTOLOGY))

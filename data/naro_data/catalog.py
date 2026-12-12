@@ -21,6 +21,7 @@ def spark_session(mode: Literal["local", "rest"], warehouse: str) -> SparkSessio
         .config("spark.sql.catalog.naro", "org.apache.iceberg.spark.SparkCatalog")
         .config("spark.ui.enabled", "false")
         .config("spark.sql.shuffle.partitions", "2")
+        .config("spark.sql.session.timeZone", "Asia/Ulaanbaatar")  # day bucketing must not depend on the JVM default
     )
     if mode == "local":
         b = b.master("local[2]").config("spark.sql.catalog.naro.type", "hadoop").config("spark.sql.catalog.naro.warehouse", warehouse)
