@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${NARO_DB_URL}
+    username: ${NARO_DB_USER:naro_app}
+    password: ${NARO_DB_PASSWORD}
+  flyway:
+    url: ${NARO_DB_URL}
+    user: ${NARO_DB_OWNER_USER}
+    password: ${NARO_DB_OWNER_PASSWORD}
+naro:
+  dev-identity: false          # header identity is off unless profile dev
+  field-key: ${NARO_FIELD_KEY} # base64 of 32 bytes, same as the Python pipeline
+  ontology-dir: ${NARO_ONTOLOGY_DIR:../ontology}

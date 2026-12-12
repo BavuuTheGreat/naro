@@ -1,0 +1,12 @@
+# Local only: db/dev adds fake users and cases. Never enable this profile outside a laptop.
+spring:
+  datasource:
+    url: ${NARO_DB_URL:jdbc:postgresql://127.0.0.1:5433/naro}
+    password: ${NARO_DB_PASSWORD:naro}
+  flyway:
+    url: ${NARO_DB_URL:jdbc:postgresql://127.0.0.1:5433/naro}
+    user: ${NARO_DB_OWNER_USER:naro}
+    password: ${NARO_DB_OWNER_PASSWORD:naro}
+    locations: classpath:db/migration,classpath:db/dev
+naro:
+  dev-identity: true
