@@ -45,9 +45,19 @@ public class AuditLog {
                 .param(workerId).param(key).update();
         byte[] stored = db.sql("select key from subject_keys where worker_id = ?").param(workerId)
                 .query(byte[].class).single();
+        return hmac(stored);
+    }
+
+    /** Pseudonym of a worker who already has a key; empty when never audited (no key is created). */
+    public java.util.Optional<String> pseudonymIfKnown(String workerId) {
+        return db.sql("select key from subject_keys where worker_id = ?").param(workerId)
+                .query(byte[].class).optional().map(AuditLog::hmac);
+    }
+
+    private static String hmac(byte[] key) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(stored, "HmacSHA256"));
+            mac.init(new SecretKeySpec(key, "HmacSHA256"));
             return HexFormat.of().formatHex(mac.doFinal("subject".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (java.security.GeneralSecurityException ex) {
             throw new IllegalStateException(ex);
