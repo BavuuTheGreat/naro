@@ -25,10 +25,11 @@ export function RecommendationPanel({ state, known, onClose, onDecide, className
   }, []);
   const ready = reason.trim().length >= 10;
   return (
-    <div ref={wrap} aria-live="polite" className={className}>
+    <div ref={wrap} className={className}>
     <Panel id="recommendation" title={t("ovd.rec")}
       aside={<button type="button" onClick={onClose} aria-label={t("ovd.rec.close")} className="text-dim transition-colors hover:text-fg"><X className="size-3.5" /></button>}>
       <div className="space-y-3 p-3 text-[13px]">
+        <div aria-live="polite" className="space-y-3">
         {error && <p role="alert" className="border border-crit/40 px-3 py-2 text-crit">{t(error)}</p>}
         {rec && (
           <>
@@ -47,6 +48,11 @@ export function RecommendationPanel({ state, known, onClose, onDecide, className
                 })}
               </ul>
             </div>
+            </>
+        )}
+        </div>
+        {rec && (
+          <>
             {rec.status === "PENDING" ? (
               <div className="space-y-2">
                 <label className="block"><span className="label-mono">{t("ovd.rec.reason")}</span>

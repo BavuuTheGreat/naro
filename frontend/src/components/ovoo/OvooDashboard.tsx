@@ -5,7 +5,7 @@ import { Activity, AlertTriangle, Map as MapIcon, Pickaxe, Siren } from "lucide-
 import { Sidebar } from "@/components/app/Sidebar";
 import { PURPOSES, errorKey, type PurposeId, type Risk } from "@/data/ovoo/adapters";
 import { decideApi, explainApi, loadApi, ovooSource, type Ctx, type Res, type Snapshot } from "@/data/ovoo/api";
-import { caseChanged, latest } from "@/data/ovoo/guards";
+import { caseChanged, ifSame, latest } from "@/data/ovoo/guards";
 import { demoExplain, loadDemo } from "@/data/ovoo/demo";
 import { useI18n, type Key } from "@/lib/i18n";
 import { chip } from "./Body";
@@ -60,11 +60,12 @@ export function OvooDashboard() {
   const [rec, setRec] = useState<RecState | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [panelKey, setPanelKey] = useState(0); // new key per explain: remounts the panel (focus, empty reason)
   const guard = useRef(latest()).current;
   const closeRec = () => { guard.cancel(); setBusyId(null); setRec(null); setActiveId(null); };
   async function explain(r: Risk) {
     const token = guard.begin(); // a slower, older answer must not replace the latest one
-    setBusyId(r.riskId); setActiveId(r.riskId); setRec({ rec: null, error: null, decideError: null, deciding: false });
+    setBusyId(r.riskId); setActiveId(r.riskId); setPanelKey((k) => k + 1); setRec({ rec: null, error: null, decideError: null, deciding: false });
     try {
       const out = source === "api" ? await explainApi(ctx, r.riskId) : demoExplain(r, lang);
       if (guard.isCurrent(token)) setRec({ rec: out, error: null, decideError: null, deciding: false });
@@ -73,13 +74,16 @@ export function OvooDashboard() {
     } finally { if (guard.isCurrent(token)) setBusyId(null); }
   }
   async function decide(d: "APPROVED" | "REJECTED", reason: string) {
-    if (!rec?.rec) return;
-    setRec({ ...rec, deciding: true, decideError: null });
+    const cur = rec?.rec;
+    if (!cur) return;
+    const token = guard.begin(); // closing, re-explaining or a context change invalidates this decision's result
+    const id = cur.recId;
+    setRec((p) => ifSame(p, id, (x) => ({ ...x, deciding: true, decideError: null })));
     try {
-      if (source === "api") await decideApi(ctx, rec.rec.recId, d, reason); // demo: local state only
-      setRec({ ...rec, rec: { ...rec.rec, status: d }, deciding: false });
+      if (source === "api") await decideApi(ctx, id, d, reason); // demo: local state only
+      if (guard.isCurrent(token)) setRec((p) => ifSame(p, id, (x) => ({ ...x, rec: { ...x.rec!, status: d }, deciding: false })));
     } catch (e) {
-      setRec({ ...rec, deciding: false, decideError: errorKey(e) });
+      if (guard.isCurrent(token)) setRec((p) => ifSame(p, id, (x) => ({ ...x, deciding: false, decideError: errorKey(e) })));
     }
   }
   const known = new Set((data(incidents) ?? []).map((r) => r.id));
@@ -103,7 +107,7 @@ export function OvooDashboard() {
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
             <SiteMap className="h-[420px] xl:col-span-8 xl:row-start-1" zones={zones} equipment={data(equipment) ?? []} risks={data(risks) ?? []} />
             <RiskAlerts className="xl:col-span-4 xl:col-start-9 xl:row-span-2 xl:row-start-1 xl:self-start" res={risks} activeId={activeId} busyId={busyId} onExplain={explain} />
-            {rec && <RecommendationPanel key={activeId} className="xl:col-span-8 xl:row-start-2" state={rec} known={known} onClose={closeRec} onDecide={decide} />}
+            {rec && <RecommendationPanel key={panelKey} className="xl:col-span-8 xl:row-start-2" state={rec} known={known} onClose={closeRec} onDecide={decide} />}
           </div>
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
             <EquipmentTable res={equipment} className="h-[440px] xl:col-span-5" />
