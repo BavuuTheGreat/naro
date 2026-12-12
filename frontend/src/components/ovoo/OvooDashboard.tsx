@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, AlertTriangle, Map as MapIcon, Pickaxe, Siren } from "lucide-react";
 import { Sidebar } from "@/components/app/Sidebar";
 import { PURPOSES, errorKey, type PurposeId, type Risk } from "@/data/ovoo/adapters";
 import { decideApi, explainApi, loadApi, ovooSource, type Ctx, type Res, type Snapshot } from "@/data/ovoo/api";
+import { caseChanged, latest } from "@/data/ovoo/guards";
 import { demoExplain, loadDemo } from "@/data/ovoo/demo";
 import { useI18n, type Key } from "@/lib/i18n";
 import { chip } from "./Body";
@@ -59,15 +60,17 @@ export function OvooDashboard() {
   const [rec, setRec] = useState<RecState | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const closeRec = () => { setRec(null); setActiveId(null); };
+  const guard = useRef(latest()).current;
+  const closeRec = () => { guard.cancel(); setBusyId(null); setRec(null); setActiveId(null); };
   async function explain(r: Risk) {
+    const token = guard.begin(); // a slower, older answer must not replace the latest one
     setBusyId(r.riskId); setActiveId(r.riskId); setRec({ rec: null, error: null, decideError: null, deciding: false });
     try {
       const out = source === "api" ? await explainApi(ctx, r.riskId) : demoExplain(r, lang);
-      setRec({ rec: out, error: null, decideError: null, deciding: false });
+      if (guard.isCurrent(token)) setRec({ rec: out, error: null, decideError: null, deciding: false });
     } catch (e) {
-      setRec({ rec: null, error: errorKey(e), decideError: null, deciding: false });
-    } finally { setBusyId(null); }
+      if (guard.isCurrent(token)) setRec({ rec: null, error: errorKey(e), decideError: null, deciding: false });
+    } finally { if (guard.isCurrent(token)) setBusyId(null); }
   }
   async function decide(d: "APPROVED" | "REJECTED", reason: string) {
     if (!rec?.rec) return;
@@ -85,7 +88,7 @@ export function OvooDashboard() {
     <div className="flex min-h-screen bg-bg">
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !(c ?? window.innerWidth < 1024))} active={active} onNavigate={setActive} nav={NAV} />
       <div className="min-w-0 flex-1">
-        <PurposeBar source={source} purpose={purpose} onPurpose={(p) => { setPurpose(p); closeRec(); }} caseId={caseId} onCase={(c) => { setCaseId(c); closeRec(); }} />
+        <PurposeBar source={source} purpose={purpose} onPurpose={(p) => { setPurpose(p); closeRec(); }} caseId={caseId} onCase={(c) => { if (caseChanged(c, caseId)) { setCaseId(c.trim()); closeRec(); } }} />
         <main id="top" className="space-y-3 p-3 md:p-4">
           {sites && sites.length > 1 && (
             <div role="group" aria-label={t("ovd.site")} className="flex flex-wrap items-center gap-1">
@@ -98,13 +101,9 @@ export function OvooDashboard() {
             </div>
           )}
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
-            <div className="space-y-3 xl:col-span-8">
-              <SiteMap className="h-[420px]" zones={zones} equipment={data(equipment) ?? []} risks={data(risks) ?? []} />
-            </div>
-            <div className="space-y-3 xl:col-span-4">
-              <RiskAlerts res={risks} activeId={activeId} busyId={busyId} onExplain={explain} />
-              {rec && <RecommendationPanel key={activeId} state={rec} known={known} onClose={closeRec} onDecide={decide} />}
-            </div>
+            <SiteMap className="h-[420px] xl:col-span-8 xl:row-start-1" zones={zones} equipment={data(equipment) ?? []} risks={data(risks) ?? []} />
+            <RiskAlerts className="xl:col-span-4 xl:col-start-9 xl:row-span-2 xl:row-start-1 xl:self-start" res={risks} activeId={activeId} busyId={busyId} onExplain={explain} />
+            {rec && <RecommendationPanel key={activeId} className="xl:col-span-8 xl:row-start-2" state={rec} known={known} onClose={closeRec} onDecide={decide} />}
           </div>
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
             <EquipmentTable res={equipment} className="h-[440px] xl:col-span-5" />

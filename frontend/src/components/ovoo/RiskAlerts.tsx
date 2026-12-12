@@ -36,7 +36,7 @@ export function RiskAlerts({ res, activeId, busyId, onExplain, className }: {
               </div>
               <p className="tnum mt-0.5 font-mono text-[11px] text-dim">{r.scopeType} {r.scopeId} · {r.sources.length} {t("ovd.risk.sources")}</p>
               {r.factors.length > 0 && <p className="mt-1 text-[12px] leading-snug text-muted">{r.factors.join("; ")}</p>}
-              <button type="button" disabled={busyId !== null} onClick={() => onExplain(r)}
+              <button type="button" disabled={busyId !== null} onClick={() => onExplain(r)} aria-label={`${t("ovd.explain")}: ${r.rule.replaceAll("_", " ").toLowerCase()} ${r.scopeId}`}
                 className="mt-2 flex h-7 items-center gap-1.5 border border-line-strong px-2.5 text-[12px] text-fg transition-colors duration-150 enabled:hover:border-accent enabled:hover:text-accent disabled:text-dim">
                 {busyId === r.riskId && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
                 {busyId === r.riskId ? t("ovd.explaining") : t("ovd.explain")}

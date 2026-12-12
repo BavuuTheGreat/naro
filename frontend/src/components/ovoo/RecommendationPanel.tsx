@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Panel } from "@/components/app/Panel";
 import type { ErrKey, Recommendation } from "@/data/ovoo/adapters";
@@ -18,9 +18,15 @@ export function RecommendationPanel({ state, known, onClose, onDecide, className
   const { t } = useI18n();
   const [reason, setReason] = useState("");
   const { rec, error, decideError, deciding } = state;
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => { // move focus to the heading when the panel opens
+    const h = wrap.current?.querySelector("h2");
+    if (h) { h.tabIndex = -1; h.focus(); }
+  }, []);
   const ready = reason.trim().length >= 10;
   return (
-    <Panel id="recommendation" title={t("ovd.rec")} className={className}
+    <div ref={wrap} aria-live="polite" className={className}>
+    <Panel id="recommendation" title={t("ovd.rec")}
       aside={<button type="button" onClick={onClose} aria-label={t("ovd.rec.close")} className="text-dim transition-colors hover:text-fg"><X className="size-3.5" /></button>}>
       <div className="space-y-3 p-3 text-[13px]">
         {error && <p role="alert" className="border border-crit/40 px-3 py-2 text-crit">{t(error)}</p>}
@@ -63,5 +69,6 @@ export function RecommendationPanel({ state, known, onClose, onDecide, className
         )}
       </div>
     </Panel>
+    </div>
   );
 }

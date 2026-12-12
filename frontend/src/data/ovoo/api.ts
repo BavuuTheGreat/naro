@@ -15,6 +15,7 @@ export interface Ctx { purpose: string; caseId: string; sensitive: boolean }
 export type Res<T> = { data: T } | { error: ErrKey };
 export interface Snapshot { sites: Res<SiteVm[]>; zones: Res<ZoneVm[]>; equipment: Res<Eq[]>; incidents: Res<IncidentRow[]>; risks: Res<Risk[]> }
 
+// X-Naro-User is a dev/demo identity only: the backend accepts it under the dev profile alone. Real auth is OIDC, later.
 const base = () => (process.env.NEXT_PUBLIC_NARO_API ?? "").replace(/\/+$/, "");
 const headers = (c: Ctx): Record<string, string> => ({
   "X-Naro-User": process.env.NEXT_PUBLIC_NARO_USER ?? "so.bat",
