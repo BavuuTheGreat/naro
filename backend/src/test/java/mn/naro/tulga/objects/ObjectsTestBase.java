@@ -41,6 +41,7 @@ abstract class ObjectsTestBase extends TrustTestBase {
     static synchronized void seed() {
         if (seeded) return;
         seeded = true;
+        seedGroups();
         for (String[] w : new String[][]{{"W-0001", NAME1, "УК88112233", "99112233"},
                 {"W-0002", "Сарнай Хишигт", "РС77001122", "88001144"}}) {
             put("Worker", w[0], Map.of("workerId", w[0], "fullName", enc("Worker", "fullName", w[1]),
@@ -59,6 +60,20 @@ abstract class ObjectsTestBase extends TrustTestBase {
         put("Site", "S1", Map.of("siteId", "S1", "name", "Ovoo", "nameMn", "Овоо", "aimag", "Umnugovi", "commodity", "Cu"));
         put("Zone", "Z-1", Map.of("zoneId", "Z-1", "siteId", "S1", "kind", "pit", "geometry", "{}"));
         put("Equipment", "E-1", Map.of("equipmentId", "E-1", "siteId", "S1", "kind", "truck", "model", "O'Brien-9", "status", "ok"));
+        put("Worker", "W-0003", Map.of("workerId", "W-0003", "fullName", enc("Worker", "fullName", "Тэмүүлэн"),
+                "registerNumber", enc("Worker", "registerNumber", "ЖД11223344"), "phone", enc("Worker", "phone", "70001234"),
+                "role", "pilot", "siteId", "S1"));
+        for (int i = 0; i < 35; i++) { // W-1000..W-1034, for rate-limit tests
+            String id = "W-" + (1000 + i);
+            put("Worker", id, Map.of("workerId", id, "fullName", enc("Worker", "fullName", "Ажилтан " + i),
+                    "registerNumber", enc("Worker", "registerNumber", "АА000000" + (10 + i)), "phone", enc("Worker", "phone", "9000" + (1000 + i)),
+                    "role", "tester", "siteId", "S1"));
+        }
+        StringBuilder many = new StringBuilder("[");
+        for (int i = 0; i < 31; i++) many.append(i == 0 ? "" : ",").append("\"W-").append(1000 + i).append('"');
+        put("Incident", "I-BULK", Map.of("incidentId", "I-BULK", "siteId", "S1", "zoneId", "Z-1", "kind", "fire",
+                "severity", "high", "at", "2026-01-06T08:00:00.000Z", "equipment", List.of("E-1"),
+                "workers", enc("Incident", "workers", many + "]")));
         // bulk equipment: 120 in S-PAGE, 600 in S-BIG
         for (String[] b : new String[][]{{"S-PAGE", "120"}, {"S-BIG", "600"}}) {
             owner().sql("""
@@ -67,6 +82,13 @@ abstract class ObjectsTestBase extends TrustTestBase {
                            'model', 'm', 'status', 'ok') from generate_series(1, ?::int) g""")
                     .param(b[0]).param(b[0]).param(b[0]).param(b[1]).update();
         }
+    }
+
+    static void seedGroups() { // 600 distinct models in S-GRP, for the group cap
+        owner().sql("""
+                insert into objects(object_type, pk, properties)
+                select 'Equipment', 'S-GRP-'||g, jsonb_build_object('equipmentId', 'S-GRP-'||g, 'siteId', 'S-GRP', 'kind', 'truck',
+                       'model', 'model-'||g, 'status', 'ok') from generate_series(1, 600) g on conflict do nothing""").update();
     }
 
     Res send(String method, String path, String user, String purpose, String caseId, String body) {

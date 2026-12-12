@@ -80,6 +80,11 @@ class ObjectsControllerTest extends ObjectsTestBase {
         var b = load("ops.ganaa", "operations", null, unknown);
         assertThat(a.status()).isEqualTo(400);
         assertThat(a.body()).isEqualTo("{\"error\":\"UNKNOWN_PROPERTY\"}").isEqualTo(b.body());
+        String noValue = "{\"objectSet\":{\"type\":\"filter\",\"objectSet\":" + base("ShiftAssignment")
+                + ",\"where\":{\"type\":\"eq\",\"field\":\"hoursWorked\"}}}";
+        String noValueUnknown = noValue.replace("hoursWorked", "nope");
+        assertThat(load("ops.ganaa", "operations", null, noValue).body()).isEqualTo(a.body());
+        assertThat(load("ops.ganaa", "operations", null, noValueUnknown).body()).isEqualTo(a.body());
         String sorted = "{\"objectSet\":" + base("ShiftAssignment") + ",\"orderBy\":{\"field\":\"hoursWorked\",\"direction\":\"asc\"}}";
         assertThat(load("ops.ganaa", "operations", null, sorted).body()).isEqualTo(a.body());
         // plain for mine_safety: eq is allowed (evaluated after decryption) but un-pinned it is a broad query
@@ -107,15 +112,69 @@ class ObjectsControllerTest extends ObjectsTestBase {
     @Test
     void rate_limit_31st_lookup_429() {
         for (int i = 0; i < 30; i++) {
-            assertThat(send("GET", "objects/Worker/W-0001", SO, INV, CASE, null).status()).as("lookup " + i).isEqualTo(200);
+            assertThat(send("GET", "objects/Worker/W-" + (1000 + i), SO, INV, CASE, null).status()).as("lookup " + i).isEqualTo(200);
         }
-        var r = send("GET", "objects/Worker/W-0001", SO, INV, CASE, null);
+        var r = send("GET", "objects/Worker/W-1030", SO, INV, CASE, null);
         assertThat(r.status()).isEqualTo(429);
         assertThat(r.body()).isEqualTo("{\"error\":\"RATE_LIMITED\"}");
         assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(30);
         assertThat(deniedReasons()).contains("RATE_LIMITED");
+        // an already-counted worker is still allowed
+        assertThat(send("GET", "objects/Worker/W-1000", SO, INV, CASE, null).status()).isEqualTo(200);
         // masked ShiftAssignment reads do not count and still work
         assertThat(load(SO, "mine_safety", null, "{\"objectSet\":" + base("ShiftAssignment") + "}").status()).isEqualTo(200);
+    }
+
+    @Test
+    void same_worker_40_times_allowed() {
+        for (int i = 0; i < 40; i++) {
+            assertThat(send("GET", "objects/Worker/W-0001", SO, INV, CASE, null).status()).as("lookup " + i).isEqualTo(200);
+        }
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(1);
+    }
+
+    private String pkInPhoneIn(int ids, String phones) {
+        StringBuilder in = new StringBuilder();
+        for (int i = 0; i < ids; i++) in.append(i == 0 ? "" : ",").append("\"W-").append(i < 3 ? "000" + (i + 1) : String.valueOf(2000 + i)).append('"');
+        return "{\"type\":\"filter\",\"objectSet\":" + base("Worker") + ",\"where\":{\"type\":\"and\",\"value\":["
+                + "{\"type\":\"in\",\"field\":\"workerId\",\"value\":[" + in + "]},"
+                + "{\"type\":\"in\",\"field\":\"phone\",\"value\":[" + phones + "]}]}}";
+    }
+
+    @Test
+    void reverse_lookup_with_big_pk_list_is_broad() {
+        var r = load(SO, INV, CASE, "{\"objectSet\":" + pkInPhoneIn(31, "\"99112233\"") + ",\"select\":[]}");
+        assertThat(r.status()).isEqualTo(403);
+        assertThat(r.body()).isEqualTo("{\"error\":\"BROAD_QUERY_NOT_APPROVED\"}");
+        assertThat(load(SO, INV, CASE, "{\"objectSet\":" + pkInPhoneIn(30, "\"99112233\"") + ",\"select\":[]}").status()).isEqualTo(200);
+    }
+
+    @Test
+    void personal_filter_matches_count_as_lookups_even_without_fields() {
+        String set = pkInPhoneIn(3, "\"99112233\",\"88001144\",\"70001234\"");
+        var r = load(SO, INV, CASE, "{\"objectSet\":" + set + ",\"select\":[]}");
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.json().get("data")).hasSize(3);
+        assertThat(r.json().get("data").get(0).has("phone")).isFalse();
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(3);
+        owner().sql("delete from lookup_events").update();
+        var a = send("POST", "objectSets/aggregate", SO, INV, CASE, "{\"objectSet\":" + set + "}");
+        assertThat(a.status()).isEqualTo(200);
+        assertThat(a.json().get("data").get(0).get("count").asInt()).isEqualTo(3);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(3);
+    }
+
+    @Test
+    void case_incident_workers_plain_count_as_lookups() {
+        var r = load(SO, INV, CASE, "{\"objectSet\":" + base("Incident") + "}"); // I-1 (2) + I-BULK (31) workers
+        assertThat(r.status()).isEqualTo(429);
+        assertThat(r.body()).isEqualTo("{\"error\":\"RATE_LIMITED\"}");
+        var one = load(SO, INV, CASE, "{\"objectSet\":" + eq(base("Incident"), "incidentId", "I-1") + "}");
+        assertThat(one.status()).isEqualTo(200);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(2);
+        var nm = load(SO, INV, CASE, "{\"objectSet\":" + base("NearMiss") + "}"); // reporter W-0001 plain
+        assertThat(nm.status()).isEqualTo(200);
+        assertThat(owner().sql("select count(*) from lookup_events where worker_id='W-0001'").query(Integer.class).single()).isEqualTo(1);
     }
 
     @Test
@@ -245,9 +304,35 @@ class ObjectsControllerTest extends ObjectsTestBase {
         assertThat(load(SO, "mine_safety", null, "{\"objectSet\":" + u + "}").json().get("data")).hasSize(2);
         String s = "{\"type\":\"subtract\",\"objectSets\":[" + u + "," + eq(base("Equipment"), "equipmentId", "E-1") + "]}";
         assertThat(load(SO, "mine_safety", null, "{\"objectSet\":" + s + "}").json().get("data")).hasSize(1);
-        // personal-source link: Incident.workers -> Worker (plain only under a case; broad, so unapproved here)
-        String w = "{\"type\":\"searchAround\",\"objectSet\":" + eq(base("Incident"), "incidentId", "I-1") + ",\"link\":\"Worker\"}";
+        // un-pinned search into Worker is broad
+        String w = "{\"type\":\"searchAround\",\"objectSet\":" + base("Incident") + ",\"link\":\"Worker\"}";
         assertThat(load(SO, INV, CASE, "{\"objectSet\":" + w + "}").status()).isEqualTo(403);
+        // a work set that was broad earlier stays broad after a pin on a later stage
+        String sneaky = "{\"type\":\"filter\",\"objectSet\":{\"type\":\"searchAround\",\"objectSet\":" + base("Worker")
+                + ",\"link\":\"ShiftAssignment\"},\"where\":{\"type\":\"eq\",\"field\":\"assignmentId\",\"value\":\"A-1\"}}";
+        assertThat(load(SO, INV, CASE, "{\"objectSet\":" + sneaky + "}").status()).isEqualTo(403);
+    }
+
+    @Test
+    void links_to_worker_from_pinned_incident_not_broad_but_counted() {
+        var r = send("GET", "objects/Incident/I-1/links/Worker", SO, INV, CASE, null);
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.json().get("data")).hasSize(2);
+        assertThat(r.json().get("data").get(0).get("fullName").asString()).isNotEmpty();
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(2);
+    }
+
+    @Test
+    void aggregate_group_keys_and_cap() {
+        for (String f : new String[]{"workerId", "assignmentId", "hoursWorked"}) {
+            var r = send("POST", "objectSets/aggregate", SO, "mine_safety", null,
+                    "{\"objectSet\":" + base("ShiftAssignment") + ",\"groupBy\":[{\"field\":\"" + f + "\"}]}");
+            assertThat(r.body()).as(f).isEqualTo("{\"error\":\"UNKNOWN_PROPERTY\"}");
+        }
+        var cap = send("POST", "objectSets/aggregate", SO, "mine_safety", null,
+                "{\"objectSet\":" + eq(base("Equipment"), "siteId", "S-GRP") + ",\"groupBy\":[{\"field\":\"model\"}]}");
+        assertThat(cap.status()).isEqualTo(400);
+        assertThat(cap.body()).isEqualTo("{\"error\":\"TOO_MANY_GROUPS\"}");
     }
 
     @Test

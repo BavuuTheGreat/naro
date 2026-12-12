@@ -12,6 +12,7 @@ import mn.naro.tulga.ontology.OntologyDefinition.Property;
 import mn.naro.tulga.policy.PolicyException;
 import mn.naro.tulga.policy.PolicyGate;
 import mn.naro.tulga.policy.PolicyGate.Visibility;
+import mn.naro.tulga.policy.RateLimiter;
 import mn.naro.tulga.policy.RequestContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -76,13 +77,12 @@ public class WhereJson {
         String field = w.get("field").asString();
         Property p = t.properties().get(field);
         if (p == null) throw unknownProperty();
+        // visibility first: a masked field must fail the same way with or without a value
+        if (p.personal() && (gate.visibleProperty(ctx, t, field) == Visibility.MASKED || p.type().endsWith("[]")
+                || !(op.equals("eq") || op.equals("in")))) throw unknownProperty();
         JsonNode v = w.get("value");
         if (v == null) throw bad();
-        if (p.personal()) {
-            if (gate.visibleProperty(ctx, t, field) == Visibility.MASKED || p.type().endsWith("[]")
-                    || !(op.equals("eq") || op.equals("in"))) throw unknownProperty();
-            return personal(t, field, p, op, v);
-        }
+        if (p.personal()) return personal(t, field, p, op, v);
         String expr = expr(p);
         if (op.equals("isNull")) {
             if (!v.isBoolean()) throw bad();
@@ -173,14 +173,15 @@ public class WhereJson {
         return a.isNumber() && b.isNumber() ? a.doubleValue() == b.doubleValue() : a.equals(b);
     }
 
-    /** True when the where clause pins the primary key with eq/in (top level or inside and). */
+    /** True when the where clause pins the primary key with eq, or in over at most 30 ids (top level or inside and). */
     public static boolean pinsPrimaryKey(JsonNode w, String pkField) {
         String op = w.path("type").asString("");
         if (op.equals("and")) {
             for (JsonNode c : w.path("value")) if (pinsPrimaryKey(c, pkField)) return true;
             return false;
         }
-        return (op.equals("eq") || op.equals("in")) && pkField.equals(w.path("field").asString(null));
+        return (op.equals("eq") || (op.equals("in") && w.path("value").size() <= RateLimiter.LIMIT))
+                && pkField.equals(w.path("field").asString(null));
     }
 
     /** True when any leaf names a personal property of the type. */

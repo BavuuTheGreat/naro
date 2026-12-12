@@ -45,7 +45,8 @@ import tools.jackson.databind.node.ObjectNode;
 @RequestMapping("/v1/ontologies/{ont}")
 class ObjectsController {
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final int DEFAULT_PAGE = 50, MAX_PAGE = 500;
+    private static final int DEFAULT_PAGE = 50, MAX_PAGE = 500, MAX_GROUPS = 500;
+    private static final Set<String> LINKS_PEOPLE = Set.of("workerId", "reporterWorkerId", "workers");
 
     private final PolicyGate gate;
     private final ObjectSetCompiler compiler;
@@ -176,6 +177,7 @@ class ObjectsController {
         List<Map<String, Object>> data = new ArrayList<>();
         for (String[] r : rows) data.add(shape(ctx, type, r[0], JSON.readValue(r[1], Map.class), selected, subjects, lookups));
 
+        if (guard.filtersOnWorkerPersonal(osj)) lookups.addAll(subjects); // matching on a phone is a lookup of that worker
         if (!lookups.isEmpty() && !limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
             throw denied(ctx, type, 429, "RATE_LIMITED");
         }
@@ -216,6 +218,8 @@ class ObjectsController {
             if (gate.visibleProperty(ctx, t, name) == Visibility.PLAIN) {
                 out.put(name, plain);
                 if (t.apiName().equals("Worker")) lookups.add(pk);
+                if (plain instanceof String s && name.equals("reporterWorkerId")) lookups.add(s);
+                if (plain instanceof List<?> l && name.equals("workers")) l.forEach(w -> lookups.add(w.toString()));
             } else {
                 out.put(name, masker.mask(t.apiName(), name, rowWorker, plain));
             }
@@ -235,7 +239,9 @@ class ObjectsController {
             for (JsonNode g : groupBy) {
                 if (!g.path("field").isString()) throw WhereJson.bad();
                 Property p = type.properties().get(g.get("field").asString());
-                if (p == null || p.personal()) throw WhereJson.unknownProperty(); // never group on a personal field
+                // never group on a personal field, a key, or anything that names a person
+                if (p == null || p.personal() || g.get("field").asString().equals(type.primaryKey())
+                        || LINKS_PEOPLE.contains(g.get("field").asString())) throw WhereJson.unknownProperty();
                 fields.add(g.get("field").asString());
             }
         }
@@ -252,10 +258,9 @@ class ObjectsController {
                 casts += "x.g" + i + "::text, ";
             }
             sql = "select " + casts + "count(*) from (select " + cols.substring(0, cols.length() - 2) + " from ("
-                    + c.sql().sql() + ") o) x group by " + names + " order by " + names;
+                    + c.sql().sql() + ") o) x group by " + names + " order by " + names + " limit " + (MAX_GROUPS + 1);
         }
         List<Map<String, Object>> data = new ArrayList<>();
-        Set<String> subjects = new LinkedHashSet<>();
         long total = 0;
         for (Object[] r : db.sql(sql).params(params).query((rs, i) -> {
             Object[] row = new Object[fields.size() + 1];
@@ -263,21 +268,29 @@ class ObjectsController {
             return row;
         }).list()) {
             Map<String, Object> group = new LinkedHashMap<>();
-            for (int k = 0; k < fields.size(); k++) {
-                Object v = r[k] == null ? null : JSON.readValue((String) r[k], Object.class);
-                group.put(fields.get(k), v);
-                if (v instanceof String s && isWorkerId(type, fields.get(k))) subjects.add(s);
-            }
+            for (int k = 0; k < fields.size(); k++) group.put(fields.get(k), r[k] == null ? null : JSON.readValue((String) r[k], Object.class));
             long n = (Long) r[fields.size()];
             total += n;
             data.add(Map.of("group", group, "count", n));
         }
-        audit(ctx, "objects.aggregate", type, (int) Math.min(total, Integer.MAX_VALUE), osj, approval, subjects);
-        return Map.of("data", data);
-    }
+        if (data.size() > MAX_GROUPS) throw new PolicyException(400, "TOO_MANY_GROUPS");
 
-    private static boolean isWorkerId(ObjectType t, String field) {
-        return field.equals("workerId") && Set.of("Worker", "ShiftAssignment", "ConsentRecord").contains(t.apiName());
+        // counting how many rows a phone/name filter matches is a lookup of those workers
+        Set<String> lookups = new LinkedHashSet<>();
+        String idExpr = switch (type.apiName()) {
+            case "Worker" -> "o.pk";
+            case "ShiftAssignment", "ConsentRecord" -> "o.properties->>'workerId'";
+            default -> null;
+        };
+        if (idExpr != null && guard.filtersOnWorkerPersonal(osj)) {
+            lookups.addAll(db.sql("select distinct " + idExpr + " from (" + c.sql().sql() + ") o where " + idExpr
+                    + " is not null limit " + (RateLimiter.LIMIT + 1)).params(c.sql().params()).query(String.class).list());
+            if (!limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
+                throw denied(ctx, type, 429, "RATE_LIMITED");
+            }
+        }
+        audit(ctx, "objects.aggregate", type, (int) Math.min(total, Integer.MAX_VALUE), osj, approval, lookups);
+        return Map.of("data", data);
     }
 
     // ---- plumbing

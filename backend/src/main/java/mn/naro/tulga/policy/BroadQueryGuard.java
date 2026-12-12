@@ -1,8 +1,6 @@
 package mn.naro.tulga.policy;
 
-import java.util.HashSet;
 import java.util.Optional;
-import java.util.Set;
 import mn.naro.tulga.objects.ObjectSetCompiler;
 import mn.naro.tulga.objects.ObjectSetJson;
 import mn.naro.tulga.objects.WhereJson;
@@ -21,8 +19,6 @@ import tools.jackson.databind.JsonNode;
 public class BroadQueryGuard {
     public record BroadQueryApproval(String requestId, String approvedBy) {}
 
-    private record Walk(String type, Set<String> exposed) {}
-
     private final JdbcClient db;
     private final OntologyDefinition ontology;
 
@@ -33,7 +29,7 @@ public class BroadQueryGuard {
 
     /** Empty when the set is not broad; the approval when it is; PolicyException(403) otherwise. */
     public Optional<BroadQueryApproval> check(RequestContext ctx, ObjectSetJson set) {
-        if (walk(set.node()).exposed().isEmpty()) return Optional.empty();
+        if (!walk(set.node()).broad()) return Optional.empty();
         // stricter than the brief: the approval must have been requested by the caller who now runs it
         return Optional.of(db.sql("""
                 select r.request_id, r.approved_by from broad_query_requests r join users u on u.user_id = r.approved_by
@@ -45,38 +41,49 @@ public class BroadQueryGuard {
                 .orElseThrow(() -> new PolicyException(403, "BROAD_QUERY_NOT_APPROVED")));
     }
 
-    /** exposed = types whose people the set reaches or filters on without a primary-key pin. */
+    /** True when a filter on a Worker stage uses a (plain) personal field: matched workers count as lookups. */
+    public boolean filtersOnWorkerPersonal(ObjectSetJson set) {
+        return walk(set.node()).workerPersonalFilter();
+    }
+
+    /**
+     * Per stage, not per type name: exposed = this stage reaches Worker or filters a personal field and is not
+     * bounded by a primary-key pin (eq, or in over at most 30 ids); carried = an earlier stage was exposed, a later
+     * pin does not undo that. Stages derived from a bounded stage stay bounded (the rate limiter caps those).
+     */
+    private record Walk(String type, boolean bounded, boolean exposed, boolean carried, boolean workerPersonalFilter) {
+        boolean broad() { return exposed || carried; }
+    }
+
     private Walk walk(JsonNode n) {
         switch (n.path("type").asString("")) {
             case "base" -> {
                 String t = n.path("objectType").asString("");
-                return new Walk(t, t.equals("Worker") ? Set.of("Worker") : Set.of());
+                return new Walk(t, false, t.equals("Worker"), false, false);
             }
             case "filter" -> {
                 Walk in = walk(n.get("objectSet"));
                 var type = ontology.objectType(in.type()).orElseThrow();
-                Set<String> ex = new HashSet<>(in.exposed());
                 JsonNode w = n.get("where");
-                if (WhereJson.touchesPersonal(w, type)) ex.add(in.type());
-                if (WhereJson.pinsPrimaryKey(w, type.primaryKey())) ex.remove(in.type());
-                return new Walk(in.type(), ex);
+                boolean touches = WhereJson.touchesPersonal(w, type);
+                boolean bounded = in.bounded() || WhereJson.pinsPrimaryKey(w, type.primaryKey());
+                return new Walk(in.type(), bounded, !bounded && (in.exposed() || touches), in.carried(),
+                        in.workerPersonalFilter() || (touches && in.type().equals("Worker")));
             }
             case "searchAround" -> {
                 Walk in = walk(n.get("objectSet"));
                 String target = ObjectSetCompiler.resolveLink(ontology, in.type(), n.path("link").asString("")).orElseThrow().targetName();
-                Set<String> ex = new HashSet<>(in.exposed());
-                if (target.equals("Worker")) ex.add("Worker");
-                return new Walk(target, ex);
+                return new Walk(target, in.bounded(), !in.bounded() && target.equals("Worker"),
+                        in.carried() || in.exposed(), in.workerPersonalFilter());
             }
             default -> { // union, intersect, subtract
-                Set<String> ex = new HashSet<>();
-                String type = null;
+                Walk r = null;
                 for (JsonNode c : n.get("objectSets")) {
                     Walk k = walk(c);
-                    if (type == null) type = k.type();
-                    ex.addAll(k.exposed());
+                    r = r == null ? k : new Walk(r.type(), r.bounded() && k.bounded(), r.exposed() || k.exposed(),
+                            r.carried() || k.carried(), r.workerPersonalFilter() || k.workerPersonalFilter());
                 }
-                return new Walk(type, ex);
+                return r;
             }
         }
     }
