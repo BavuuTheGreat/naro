@@ -115,8 +115,12 @@ audit entry.
   the IDs of the people whose records were returned (held in `audit_subjects`).
 - **Hash chain:** `hash = SHA-256(prev_hash || canonical_entry)`. Appends are serialised with a Postgres
   advisory lock, so parallel requests cannot fork the chain.
-- **Locked down:** the app's database role has `INSERT` and `SELECT` only on the audit tables, and a
-  trigger rejects `UPDATE` and `DELETE` even for the owner. No API edits or deletes entries.
+- **Locked down:** the app's database role can only `SELECT` from the audit tables and call one
+  append function. That function runs with the owner's rights, sets the sequence number, time and
+  hashes itself, and includes the entry's subjects in the hash. A trigger rejects `UPDATE`, `DELETE`
+  and `TRUNCATE` even for the owner. No API edits or deletes entries.
+  *Why: if the app could insert rows directly, it could read the last hash and write a fake entry
+  that still verifies.*
 - **Anchoring:** the chain head is written daily to a place the customer controls (a signed file or a
   printed report), so rewriting history is detectable even by someone with database superuser.
 - **Checking:** `tools/verify-audit` recomputes the chain and reports the first broken link.
