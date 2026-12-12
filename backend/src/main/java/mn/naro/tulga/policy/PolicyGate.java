@@ -41,23 +41,35 @@ public class PolicyGate {
         this.devIdentity = devIdentity && env.acceptsProfiles(Profiles.of("dev")); // needs both
     }
 
-    public RequestContext authorize(HttpServletRequest req) {
-        String rawPurpose = req.getHeader("X-Naro-Purpose");
-        String rawCase = req.getHeader("X-Naro-Case");
-
+    /** Authenticated user only, no purpose or case: for endpoints that are not data reads. purpose is null. */
+    public RequestContext identify(HttpServletRequest req) {
         // shortcut: header identity, replace with OIDC before any non-local deployment
         String userHeader = devIdentity ? req.getHeader("X-Naro-User") : null;
         List<Map<String, Object>> user = userHeader == null ? List.of()
                 : db.sql("select user_id, roles, worker_id from users where user_id = ?").param(userHeader)
                         .query().listOfRows();
-        if (user.isEmpty()) throw deny("[anonymous]", rawPurpose, rawCase, 401, "UNAUTHENTICATED");
-        String userId = (String) user.get(0).get("user_id");
+        if (user.isEmpty()) throw deny("[anonymous]", req.getHeader("X-Naro-Purpose"), req.getHeader("X-Naro-Case"), 401, "UNAUTHENTICATED");
         Set<String> roles = new HashSet<>(List.of((String[]) toArray(user.get(0).get("roles"))));
-        Optional<String> workerId = Optional.ofNullable((String) user.get(0).get("worker_id"));
+        return new RequestContext((String) user.get(0).get("user_id"), roles,
+                Optional.ofNullable((String) user.get(0).get("worker_id")), null, Optional.empty());
+    }
+
+    public static boolean roleGrants(Set<String> roles, String purpose) {
+        return roles.stream().anyMatch(r -> ROLE_PURPOSES.getOrDefault(r, Set.of()).contains(purpose));
+    }
+
+    public RequestContext authorize(HttpServletRequest req) {
+        String rawPurpose = req.getHeader("X-Naro-Purpose");
+        String rawCase = req.getHeader("X-Naro-Case");
+
+        RequestContext who = identify(req);
+        String userId = who.userId();
+        Set<String> roles = who.roles();
+        Optional<String> workerId = who.workerId();
 
         String purpose = rawPurpose == null ? null : rawPurpose.trim().toLowerCase(Locale.ROOT);
         var p = purpose == null ? Optional.<PurposeCatalog.Purpose>empty() : catalog.get(purpose);
-        if (p.isEmpty() || roles.stream().noneMatch(r -> ROLE_PURPOSES.getOrDefault(r, Set.of()).contains(purpose))) {
+        if (p.isEmpty() || !roleGrants(roles, purpose)) {
             throw deny(userId, rawPurpose, rawCase, 403, "PURPOSE_NOT_ALLOWED");
         }
         if (!p.get().sensitive()) return new RequestContext(userId, roles, workerId, purpose, Optional.empty());
