@@ -1,0 +1,2 @@
+# Repo-relative paths (one per line) of data/ or tools/ files allowed to import an HTTP client.
+# Empty on purpose: nothing leaves the deployment. Adding a line needs a reviewed reason.

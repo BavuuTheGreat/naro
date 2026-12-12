@@ -38,3 +38,6 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Ovoo dashboard (/app/mining)
 
 Without `NEXT_PUBLIC_NARO_API` it shows bundled demo data. With it set, it calls the Tulga API. `NEXT_PUBLIC_NARO_USER` (default `so.bat`) is sent as `X-Naro-User`: a dev/demo identity only, accepted by the backend under its dev profile. Real auth is OIDC, later.
+
+## Telemetry
+Next.js telemetry is off in CI (`NEXT_TELEMETRY_DISABLED=1`). Set the same variable in any deploy/build environment, or run `npx next telemetry disable` once per machine.
