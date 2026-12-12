@@ -7,7 +7,7 @@ from naro_data.ontology import load_ontology
 from naro_data.transforms.api import Input, Output, TransformSpec, transform_df
 
 _ONTOLOGY = Path(__file__).resolve().parents[4] / "ontology" / "ovoo.yaml"
-_CAST = {"string": "string", "double": "double", "timestamp": "timestamp"}
+_CAST = {"string": "string", "double": "double", "boolean": "boolean", "timestamp": "timestamp"}
 
 
 def _typed(props):

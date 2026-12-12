@@ -1,6 +1,6 @@
 // Tulga API access for the Ovoo dashboard. Purpose and case ride in the SDK identity headers; the server enforces them.
 import { createClient, NaroApiError } from "@naro/sdk";
-import { Equipment, Incident, NearMiss, SafetyRisk, Site, Zone, ontology } from "@/generated/ovoo";
+import { Contractor, Equipment, Incident, NearMiss, SafetyRisk, Site, Zone, ontology } from "@/generated/ovoo";
 import {
   adaptEquipment, adaptIncident, adaptRecommendation, adaptRisk, adaptSite, adaptZone, errorKey,
   type ErrKey, type Equipment as Eq, type IncidentRow, type Recommendation, type Risk, type Site as SiteVm, type Zone as ZoneVm,
@@ -33,10 +33,14 @@ export function loadApi(c: Ctx): Promise<Snapshot> {
   const all = <P>(p: Promise<{ data: P[] }>) => p.then((r) => r.data);
   // Personal fields (Incident.workers, NearMiss.reporterWorkerId) are asked for only under a sensitive purpose with a case; masked values render as sent.
   const withPeople = c.sensitive && c.caseId.trim() !== "";
+  // A purpose that cannot read Contractor just shows the ids.
+  const names = all(client(Contractor).fetchPage({ pageSize: 500, select: ["contractorId", "name"] }))
+    .then((r) => Object.fromEntries(r.map((c) => [c.contractorId, c.name])), () => ({}) as Record<string, string>);
   const incidents = Promise.all([
-    all(client(Incident).fetchPage({ pageSize: 500, select: ["incidentId", "siteId", "zoneId", "kind", "severity", "at", "narrative", ...(withPeople ? (["workers"] as const) : [])] })),
-    all(client(NearMiss).fetchPage({ pageSize: 500, select: ["reportId", "zoneId", "kind", "at", "narrative"] })),
-  ]).then(([i, n]) => [...i.map((r) => adaptIncident(r, "incident")), ...n.map((r) => adaptIncident(r, "near_miss"))].sort((a, b) => b.at.localeCompare(a.at)));
+    all(client(Incident).fetchPage({ pageSize: 500, select: ["incidentId", "siteId", "zoneId", "kind", "severity", "at", "narrative", "contractorId", ...(withPeople ? (["workers"] as const) : [])] })),
+    all(client(NearMiss).fetchPage({ pageSize: 500, select: ["reportId", "zoneId", "kind", "at", "narrative", "contractorId", "confidential"] })),
+    names,
+  ]).then(([i, n, c]) => [...i.map((r) => adaptIncident(r, "incident", c)), ...n.map((r) => adaptIncident(r, "near_miss", c))].sort((a, b) => b.at.localeCompare(a.at)));
   return Promise.all([
     settle(all(client(Site).fetchPage({ pageSize: 500 })).then((r) => r.map(adaptSite))),
     settle(all(client(Zone).fetchPage({ pageSize: 500 })).then((r) => r.map(adaptZone))),

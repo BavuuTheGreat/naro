@@ -11,6 +11,7 @@ export interface IncidentProps {
   narrative?: string | null;
   equipment?: string[] | null;
   workers?: string[] | null;
+  contractorId?: string | null;
 }
 
 export const Incident = { type: "object", apiName: "Incident" } as const as ObjectType<"Incident", IncidentProps>;

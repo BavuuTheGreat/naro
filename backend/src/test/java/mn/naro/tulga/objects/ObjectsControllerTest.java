@@ -71,6 +71,15 @@ class ObjectsControllerTest extends ObjectsTestBase {
     }
 
     @Test
+    void near_miss_confidential_and_contractor_visible_under_mine_safety() {
+        var r = load(SO, "mine_safety", null, "{\"objectSet\":" + base("NearMiss") + "}");
+        assertThat(r.status()).isEqualTo(200);
+        JsonNode n = row(r.json(), "R-1");
+        assertThat(n.get("confidential").asBoolean()).isFalse();
+        assertThat(n.get("contractorId").asString()).isEqualTo("C-1");
+    }
+
+    @Test
     void filter_on_masked_field_400_same_as_unknown() {
         String masked = "{\"objectSet\":{\"type\":\"filter\",\"objectSet\":" + base("ShiftAssignment")
                 + ",\"where\":{\"type\":\"eq\",\"field\":\"hoursWorked\",\"value\":8.5}}}";

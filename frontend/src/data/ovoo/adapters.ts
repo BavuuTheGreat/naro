@@ -60,13 +60,14 @@ export const adaptRisk = (row: Row): Risk => {
 /** `workers` entries: strings as-is, demo objects reduced to their pseudonymous `alias`. Phones, register numbers, null are dropped. */
 const person = (w: unknown): string | null => (typeof w === "string" ? w : str((w as Raw | null)?.alias));
 
-export function adaptIncident(row: Row, type?: IncidentRow["type"]): IncidentRow {
+/** `contractors` maps contractorId -> name (API path); an id with no name is shown as the id. */
+export function adaptIncident(row: Row, type?: IncidentRow["type"], contractors: Record<string, string> = {}): IncidentRow {
   const r = row as Raw;
   type ??= r.type === "near_miss" ? "near_miss" : "incident";
   const confidential = r.confidential === true;
   return {
     id: String(r.id ?? r.incidentId ?? r.reportId), type, at: String(r.at), kind: String(r.kind), zoneId: str(r.zoneId), severity: str(r.severity),
-    narrative: confidential ? null : str(r.narrative), contractor: str(r.contractor), confidential,
+    narrative: confidential ? null : str(r.narrative), contractor: str(r.contractor) ?? contractors[str(r.contractorId) ?? ""] ?? str(r.contractorId), confidential,
     people: confidential || !Array.isArray(r.workers) ? [] : r.workers.map(person).filter((p): p is string => p !== null),
   };
 }

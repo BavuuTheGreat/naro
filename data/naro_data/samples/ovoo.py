@@ -181,6 +181,10 @@ def _build(seed: int) -> dict[str, list[dict]]:
     zone_site = {z["zone_id"]: z["site_id"] for z in t["zones"]}
     zones = sorted(zone_site)
     by_site = {s: [w["worker_id"] for w in t["workers"] if w["site_id"] == s] for s in _ZONES}
+    crng = random.Random(f"{seed}:contractor")  # own stream: keeps every other generated row unchanged
+    site_contractors = {c["site_id"]: [x["contractor_id"] for x in t["contractors"] if x["site_id"] == c["site_id"]]
+                        for c in t["contractors"]}
+    contractor_for = lambda site: crng.choice(site_contractors[site]) if crng.random() < .5 else ""
     incs = sorted((_at(rng.randrange(DAYS), rng.randrange(STEPS)), rng.choice(zones), rng.choice(list(_NARR))) for _ in range(26))
     t["incidents"] = []
     for i, (at, z, kind) in enumerate(incs):
@@ -189,15 +193,17 @@ def _build(seed: int) -> dict[str, list[dict]]:
             incident_id=f"INC-{i + 1:03d}", site_id=site, zone_id=z, kind=kind,
             severity=rng.choices(["minor", "moderate", "serious"], [6, 3, 1])[0], at=_ts(at), narrative=_NARR[kind],
             equipment=json.dumps([rng.choice([e for e in eq_site if eq_site[e] == site])]),
-            workers=json.dumps(rng.sample(by_site[site], rng.randint(1, 2)))))
+            workers=json.dumps(rng.sample(by_site[site], rng.randint(1, 2))), contractor_id=contractor_for(site)))
     nms = [(_at(9, 84), "Z-H3", "vehicle_proximity"), (_at(12, 41), "Z-H3", "vehicle_proximity")]
     nms += [(_at(rng.randrange(DAYS), rng.randrange(STEPS)), z, rng.choice(list(_NM_NARR)))
             for z in rng.sample([z for z in zones if z != "Z-H3"], 12)]
     t["near_misses"] = []
     for i, (at, z, kind) in enumerate(sorted(nms)):
+        reporter = "" if i % 2 == 0 else rng.choice(by_site[zone_site[z]])  # even: confidential
         t["near_misses"].append(dict(
             report_id=f"NM-{i + 1:03d}", zone_id=z, kind=kind, at=_ts(at), narrative=_NM_NARR[kind],
-            reporter_worker_id="" if i % 2 == 0 else rng.choice(by_site[zone_site[z]])))  # even: confidential
+            reporter_worker_id=reporter, contractor_id=contractor_for(zone_site[z]),
+            confidential="true" if reporter == "" else "false"))
 
     # consent: 42 of the 180 operators, 3 later withdrawn
     ops = [w["worker_id"] for w in t["workers"] if w["role"].endswith("operator")]
@@ -268,11 +274,14 @@ def demo_snapshot(out: Path, seed: int = 11) -> None:
         w = workers[wid]
         return dict(alias=mask_name(wid, key), role=w["role"], phone=mask_phone(w["phone"]),
                     register=mask_register(w["register_number"]))
+    cname = {c["contractor_id"]: c["name"] for c in t["contractors"]}
     feed = [dict(id=i["incident_id"], type="incident", siteId=i["site_id"], zoneId=i["zone_id"], kind=i["kind"],
                  severity=i["severity"], at=i["at"], narrative=i["narrative"], equipment=json.loads(i["equipment"]),
+                 contractor=cname.get(i["contractor_id"]),
                  workers=[person(w) for w in json.loads(i["workers"])]) for i in t["incidents"]]
     feed += [dict(id=n["report_id"], type="near_miss", zoneId=n["zone_id"], kind=n["kind"], at=n["at"],
-                  narrative=n["narrative"]) for n in t["near_misses"]]  # reporter omitted: confidential
+                  narrative=n["narrative"], contractor=cname.get(n["contractor_id"]),
+                  confidential=n["confidential"] == "true") for n in t["near_misses"]]  # reporter omitted
     doc = dict(
         sites=[dict(siteId=s["site_id"], name=s["name"], nameMn=s["name_mn"], aimag=s["aimag"], commodity=s["commodity"])
                for s in t["sites"]],

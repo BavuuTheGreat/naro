@@ -922,7 +922,9 @@
    "zoneId": "Z-DUMP2",
    "kind": "dust_visibility",
    "at": "2026-11-30T18:45:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": null,
+   "confidential": false
   },
   {
    "id": "NM-013",
@@ -930,7 +932,9 @@
    "zoneId": "Z-H2",
    "kind": "rockfall",
    "at": "2026-11-30T08:45:00+08:00",
-   "narrative": "Налуугаас жижиг чулуу унасан."
+   "narrative": "Налуугаас жижиг чулуу унасан.",
+   "contractor": "Алтан Булаг Өрөмдлөг ХХК",
+   "confidential": true
   },
   {
    "id": "NM-012",
@@ -938,7 +942,9 @@
    "zoneId": "Z-H3",
    "kind": "vehicle_proximity",
    "at": "2026-11-29T10:15:00+08:00",
-   "narrative": "Тэрэг явган хүнтэй аюултай ойртсон."
+   "narrative": "Тэрэг явган хүнтэй аюултай ойртсон.",
+   "contractor": "Номин Засвар ХХК",
+   "confidential": false
   },
   {
    "id": "INC-026",
@@ -952,6 +958,7 @@
    "equipment": [
     "EX-03"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #6E3A",
@@ -973,6 +980,7 @@
    "equipment": [
     "LV-03"
    ],
+   "contractor": "Номин Засвар ХХК",
    "workers": [
     {
      "alias": "Worker #0D96",
@@ -994,7 +1002,9 @@
    "zoneId": "Z-PIT1",
    "kind": "dust_visibility",
    "at": "2026-11-28T17:45:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": null,
+   "confidential": true
   },
   {
    "id": "INC-024",
@@ -1008,6 +1018,7 @@
    "equipment": [
     "HT-06"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #0A67",
@@ -1023,7 +1034,9 @@
    "zoneId": "Z-H5",
    "kind": "dust_visibility",
    "at": "2026-11-27T22:30:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": "Сүмбэр Тээвэр ХХК",
+   "confidential": false
   },
   {
    "id": "INC-023",
@@ -1037,6 +1050,7 @@
    "equipment": [
     "HT-11"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #B9A6",
@@ -1058,7 +1072,9 @@
    "zoneId": "Z-PIT2",
    "kind": "dust_visibility",
    "at": "2026-11-26T23:00:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": null,
+   "confidential": true
   },
   {
    "id": "NM-008",
@@ -1066,7 +1082,9 @@
    "zoneId": "Z-H3",
    "kind": "vehicle_proximity",
    "at": "2026-11-26T21:00:00+08:00",
-   "narrative": "Тэрэг явган хүнтэй аюултай ойртсон."
+   "narrative": "Тэрэг явган хүнтэй аюултай ойртсон.",
+   "contractor": null,
+   "confidential": false
   },
   {
    "id": "NM-007",
@@ -1074,7 +1092,9 @@
    "zoneId": "Z-NWALL",
    "kind": "dump_edge",
    "at": "2026-11-26T12:45:00+08:00",
-   "narrative": "Овоолгын захад тэрэг хэт ойртсон."
+   "narrative": "Овоолгын захад тэрэг хэт ойртсон.",
+   "contractor": "Сүмбэр Тээвэр ХХК",
+   "confidential": true
   },
   {
    "id": "INC-022",
@@ -1088,6 +1108,7 @@
    "equipment": [
     "HT-07"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #FDEE",
@@ -1109,6 +1130,7 @@
    "equipment": [
     "HT-15"
    ],
+   "contractor": "Номин Засвар ХХК",
    "workers": [
     {
      "alias": "Worker #0154",
@@ -1136,6 +1158,7 @@
    "equipment": [
     "HT-02"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #85D9",
@@ -1157,6 +1180,7 @@
    "equipment": [
     "LV-01"
    ],
+   "contractor": "Номин Засвар ХХК",
    "workers": [
     {
      "alias": "Worker #12D7",
@@ -1178,6 +1202,7 @@
    "equipment": [
     "DR-05"
    ],
+   "contractor": "Алтан Булаг Өрөмдлөг ХХК",
    "workers": [
     {
      "alias": "Worker #8E22",
@@ -1205,6 +1230,7 @@
    "equipment": [
     "EX-03"
    ],
+   "contractor": "Алтан Булаг Өрөмдлөг ХХК",
    "workers": [
     {
      "alias": "Worker #0A67",
@@ -1226,7 +1252,9 @@
    "zoneId": "Z-DUMP1",
    "kind": "rockfall",
    "at": "2026-11-24T15:00:00+08:00",
-   "narrative": "Налуугаас жижиг чулуу унасан."
+   "narrative": "Налуугаас жижиг чулуу унасан.",
+   "contractor": "Номин Засвар ХХК",
+   "confidential": false
   },
   {
    "id": "INC-016",
@@ -1240,6 +1268,7 @@
    "equipment": [
     "EX-06"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #A8E2",
@@ -1267,6 +1296,7 @@
    "equipment": [
     "HT-02"
    ],
+   "contractor": "Сүмбэр Тээвэр ХХК",
    "workers": [
     {
      "alias": "Worker #9C80",
@@ -1288,6 +1318,7 @@
    "equipment": [
     "HT-07"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #7743",
@@ -1315,6 +1346,7 @@
    "equipment": [
     "HT-02"
    ],
+   "contractor": "Алтан Булаг Өрөмдлөг ХХК",
    "workers": [
     {
      "alias": "Worker #2B53",
@@ -1336,6 +1368,7 @@
    "equipment": [
     "LD-02"
    ],
+   "contractor": "Номин Засвар ХХК",
    "workers": [
     {
      "alias": "Worker #6516",
@@ -1357,7 +1390,9 @@
    "zoneId": "Z-EWALL",
    "kind": "dust_visibility",
    "at": "2026-11-22T04:00:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": "Номин Засвар ХХК",
+   "confidential": true
   },
   {
    "id": "INC-011",
@@ -1371,6 +1406,7 @@
    "equipment": [
     "DR-05"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #2E27",
@@ -1392,6 +1428,7 @@
    "equipment": [
     "HT-25"
    ],
+   "contractor": "Алтан Булаг Өрөмдлөг ХХК",
    "workers": [
     {
      "alias": "Worker #5E98",
@@ -1407,7 +1444,9 @@
    "zoneId": "Z-H1",
    "kind": "dust_visibility",
    "at": "2026-11-20T05:30:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": "Номин Засвар ХХК",
+   "confidential": false
   },
   {
    "id": "INC-009",
@@ -1421,6 +1460,7 @@
    "equipment": [
     "HT-26"
    ],
+   "contractor": "Номин Засвар ХХК",
    "workers": [
     {
      "alias": "Worker #D781",
@@ -1442,6 +1482,7 @@
    "equipment": [
     "LD-06"
    ],
+   "contractor": "Алтан Булаг Өрөмдлөг ХХК",
    "workers": [
     {
      "alias": "Worker #A929",
@@ -1469,6 +1510,7 @@
    "equipment": [
     "HT-12"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #664E",
@@ -1490,6 +1532,7 @@
    "equipment": [
     "HT-23"
    ],
+   "contractor": "Сүмбэр Тээвэр ХХК",
    "workers": [
     {
      "alias": "Worker #2B92",
@@ -1511,7 +1554,9 @@
    "zoneId": "Z-H4",
    "kind": "dust_visibility",
    "at": "2026-11-18T19:15:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": null,
+   "confidential": true
   },
   {
    "id": "INC-005",
@@ -1525,6 +1570,7 @@
    "equipment": [
     "DR-07"
    ],
+   "contractor": "Сүмбэр Тээвэр ХХК",
    "workers": [
     {
      "alias": "Worker #46C7",
@@ -1552,6 +1598,7 @@
    "equipment": [
     "HT-07"
    ],
+   "contractor": "Номин Засвар ХХК",
    "workers": [
     {
      "alias": "Worker #B9A6",
@@ -1573,6 +1620,7 @@
    "equipment": [
     "HT-17"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #F3B3",
@@ -1594,6 +1642,7 @@
    "equipment": [
     "EX-04"
    ],
+   "contractor": "Сүмбэр Тээвэр ХХК",
    "workers": [
     {
      "alias": "Worker #8367",
@@ -1609,7 +1658,9 @@
    "zoneId": "Z-CRUSH",
    "kind": "equipment_failure",
    "at": "2026-11-17T18:30:00+08:00",
-   "narrative": "Тоног төхөөрөмжийн саатал, осол болоогүй."
+   "narrative": "Тоног төхөөрөмжийн саатал, осол болоогүй.",
+   "contractor": "Номин Засвар ХХК",
+   "confidential": false
   },
   {
    "id": "INC-001",
@@ -1623,6 +1674,7 @@
    "equipment": [
     "LD-04"
    ],
+   "contractor": null,
    "workers": [
     {
      "alias": "Worker #77F9",
@@ -1644,7 +1696,9 @@
    "zoneId": "Z-WWALL",
    "kind": "dust_visibility",
    "at": "2026-11-17T05:00:00+08:00",
-   "narrative": "Тоос ихээс харагдац муудсан."
+   "narrative": "Тоос ихээс харагдац муудсан.",
+   "contractor": "Номин Засвар ХХК",
+   "confidential": true
   }
  ],
  "risks": [

@@ -31,6 +31,13 @@ describe("Ovoo adapters", () => {
     expect(row).toMatchObject({ confidential: true, narrative: null, people: [], contractor: "Altai Build" });
   });
 
+  it("contractor_id_resolves_to_name_else_shows_id", () => {
+    const row = { incidentId: "I-1", kind: "fire", at: "t", contractorId: "C-2" };
+    expect(adaptIncident(row, "incident", { "C-2": "Altai Build" }).contractor).toBe("Altai Build");
+    expect(adaptIncident(row, "incident", {}).contractor).toBe("C-2");
+    expect(adaptIncident({ incidentId: "I-2", kind: "fire", at: "t", contractorId: null }, "incident", {}).contractor).toBeNull();
+  });
+
   it("error_codes_to_messages", () => {
     const err = (status: number, code: string) => ({ status, body: { error: code } });
     const msg = (e: unknown) => ovdEn[errorKey(e)];

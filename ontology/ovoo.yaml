@@ -105,6 +105,7 @@ objectTypes:
       narrative: {column: narrative, type: string, nullable: true}
       equipment: {column: equipment, type: 'string[]', nullable: true}
       workers: {column: workers, type: 'string[]', nullable: true, personal: true, revealPurposes: [incident_investigation]}
+      contractorId: {column: contractor_id, type: string, nullable: true}
   - apiName: GroundEvent
     displayName: {en: Ground event, mn: Газрын хөдөлгөөн}
     primaryKey: eventId
@@ -128,6 +129,8 @@ objectTypes:
       at: {column: at, type: timestamp, nullable: false}
       narrative: {column: narrative, type: string, nullable: true}
       reporterWorkerId: {column: reporter_worker_id, type: string, nullable: true, personal: true, revealPurposes: [incident_investigation]}
+      contractorId: {column: contractor_id, type: string, nullable: true}
+      confidential: {column: confidential, type: boolean, nullable: false}
   - apiName: ConsentRecord
     displayName: {en: Consent record, mn: Зөвшөөрлийн бүртгэл}
     primaryKey: consentId
@@ -180,6 +183,8 @@ linkTypes:
   - {from: Incident, to: Zone, fromProperty: zoneId, toProperty: zoneId}
   - {from: Incident, to: Equipment, fromProperty: equipment, toProperty: equipmentId, many: true}
   - {from: Incident, to: Worker, fromProperty: workers, toProperty: workerId, many: true}
+  - {from: Incident, to: Contractor, fromProperty: contractorId, toProperty: contractorId}
+  - {from: NearMiss, to: Contractor, fromProperty: contractorId, toProperty: contractorId}
   - {from: Worker, to: Site, fromProperty: siteId, toProperty: siteId}
   - {from: Worker, to: Contractor, fromProperty: contractorId, toProperty: contractorId}
   - {from: Contractor, to: Site, fromProperty: siteId, toProperty: siteId}

@@ -106,3 +106,34 @@ def test_demo_snapshot_masked(data, tmp_path):
     doc = json.loads(text)
     assert len(doc["sites"]) == 2 and len(doc["equipment"]) == 60 and len(doc["risks"]) == 5
     assert len(doc["incidents"]) == 40 and out.stat().st_size < 200_000
+
+
+def test_contractor_and_confidential_invariants(data):
+    _, r = data
+    known = {c["contractor_id"] for c in r["contractors"]}
+    zone_site = {z["zone_id"]: z["site_id"] for z in r["zones"]}
+    site_of = {c["contractor_id"]: c["site_id"] for c in r["contractors"]}
+    inc = r["incidents"]
+    nm = r["near_misses"]
+    for row in inc + nm:
+        cid = row["contractor_id"]
+        assert cid == "" or cid in known
+        if cid:  # a contractor works at the site of the zone
+            assert site_of[cid] == zone_site[row["zone_id"]]
+    assert 0.3 <= sum(bool(x["contractor_id"]) for x in inc) / len(inc) <= 0.7
+    assert any(x["contractor_id"] for x in nm)
+    assert all(n["confidential"] in ("true", "false") for n in nm)
+    assert any(n["confidential"] == "true" for n in nm)
+    for n in nm:  # confidential <=> no reporter
+        assert (n["confidential"] == "true") == (n["reporter_worker_id"] == "")
+
+
+def test_demo_snapshot_contractor_and_confidential(tmp_path):
+    out = tmp_path / "d.json"
+    demo_snapshot(out)
+    feed = json.loads(out.read_text(encoding="utf-8"))["incidents"]
+    assert any(f.get("contractor") for f in feed)
+    nms = [f for f in feed if f["type"] == "near_miss"]
+    assert nms and all(isinstance(f["confidential"], bool) for f in nms)
+    assert all("reporter" not in f and "workers" not in f for f in nms)
+    assert not any("confidential" in f for f in feed if f["type"] == "incident")

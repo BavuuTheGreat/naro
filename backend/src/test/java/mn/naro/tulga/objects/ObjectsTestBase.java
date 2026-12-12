@@ -56,7 +56,7 @@ abstract class ObjectsTestBase extends TrustTestBase {
                 "severity", "high", "at", "2026-01-05T08:00:00.000Z", "equipment", List.of("E-1"),
                 "workers", enc("Incident", "workers", "[\"W-0001\",\"W-0002\"]")));
         put("NearMiss", "R-1", Map.of("reportId", "R-1", "zoneId", "Z-1", "kind", "slip", "at", "2026-01-05T08:00:00.000Z",
-                "reporterWorkerId", enc("NearMiss", "reporterWorkerId", "W-0001")));
+                "reporterWorkerId", enc("NearMiss", "reporterWorkerId", "W-0001"), "contractorId", "C-1", "confidential", false));
         put("Site", "S1", Map.of("siteId", "S1", "name", "Ovoo", "nameMn", "Овоо", "aimag", "Umnugovi", "commodity", "Cu"));
         put("Zone", "Z-1", Map.of("zoneId", "Z-1", "siteId", "S1", "kind", "pit", "geometry", "{}"));
         put("Equipment", "E-1", Map.of("equipmentId", "E-1", "siteId", "S1", "kind", "truck", "model", "O'Brien-9", "status", "ok"));

@@ -84,7 +84,7 @@ def test_risk_links_have_discriminator():
 def test_required_links_present():
     pairs = {(l.from_type, l.to_type) for l in ont.link_types}
     assert {("SensorReading", "Zone"), ("Worker", "Site"), ("Worker", "Contractor"),
-            ("Contractor", "Site")} <= pairs
+            ("Contractor", "Site"), ("Incident", "Contractor"), ("NearMiss", "Contractor")} <= pairs
 
 
 def test_types_keys_and_names():

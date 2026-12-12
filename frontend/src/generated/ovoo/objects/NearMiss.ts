@@ -8,6 +8,8 @@ export interface NearMissProps {
   at: string;
   narrative?: string | null;
   reporterWorkerId?: string | null;
+  contractorId?: string | null;
+  confidential: boolean;
 }
 
 export const NearMiss = { type: "object", apiName: "NearMiss" } as const as ObjectType<"NearMiss", NearMissProps>;
