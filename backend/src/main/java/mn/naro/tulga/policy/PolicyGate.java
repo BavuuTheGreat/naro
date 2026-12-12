@@ -12,6 +12,8 @@ import mn.naro.tulga.audit.AuditLog;
 import mn.naro.tulga.ontology.OntologyDefinition.ObjectType;
 import mn.naro.tulga.ontology.PurposeCatalog;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -20,14 +22,11 @@ import org.springframework.stereotype.Component;
 public class PolicyGate {
     public enum Visibility { PLAIN, MASKED }
 
-    /** Purposes each role may declare. The worker role has none: workers use their own portal. */
+    /** Purposes each role may declare. Other roles (case_approver, reviewer, admin, worker) get no data purposes. */
     private static final Map<String, Set<String>> ROLE_PURPOSES = Map.of(
-            "safety_officer", Set.of("mine_safety", "environmental_compliance", "incident_investigation"),
+            "safety_officer", Set.of("mine_safety", "incident_investigation"),
             "supervisor", Set.of("mine_safety", "operations"),
-            "ops_manager", Set.of("mine_safety", "operations", "environmental_compliance"),
-            "case_approver", Set.of("incident_investigation"),
-            "reviewer", Set.of("mine_safety", "operations", "environmental_compliance"),
-            "admin", Set.of("operations"));
+            "ops_manager", Set.of("operations", "environmental_compliance"));
 
     private final JdbcClient db;
     private final PurposeCatalog catalog;
@@ -35,11 +34,11 @@ public class PolicyGate {
     private final boolean devIdentity;
 
     public PolicyGate(JdbcClient db, PurposeCatalog catalog, AuditLog audit,
-                      @Value("${naro.dev-identity:false}") boolean devIdentity) {
+                      @Value("${naro.dev-identity:false}") boolean devIdentity, Environment env) {
         this.db = db;
         this.catalog = catalog;
         this.audit = audit;
-        this.devIdentity = devIdentity;
+        this.devIdentity = devIdentity && env.acceptsProfiles(Profiles.of("dev")); // needs both
     }
 
     public RequestContext authorize(HttpServletRequest req) {
@@ -66,7 +65,8 @@ public class PolicyGate {
         String caseId = rawCase == null ? null : rawCase.trim();
         boolean caseOk = caseId != null && db.sql("""
                 select count(*) from cases
-                where case_id = ? and status = 'APPROVED' and purpose = ? and expires_at > now()""")
+                where case_id = ? and status = 'APPROVED' and purpose = ? and expires_at > now()
+                  and approved_by is not null and approved_by <> requested_by""")
                 .param(caseId).param(purpose).query(Integer.class).single() == 1;
         if (!caseOk) throw deny(userId, rawPurpose, rawCase, 403, "CASE_REQUIRED");
         return new RequestContext(userId, roles, workerId, purpose, Optional.of(caseId));

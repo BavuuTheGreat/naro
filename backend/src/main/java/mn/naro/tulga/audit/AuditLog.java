@@ -24,7 +24,7 @@ public class AuditLog {
 
     /** Appends one entry; people it touched are stored only as HMAC pseudonyms. Returns the seq. */
     public long append(AuditEntry e, List<String> subjectWorkerIds) {
-        String[] subjects = subjectWorkerIds.stream().map(this::pseudonym).toArray(String[]::new);
+        String[] subjects = subjectWorkerIds.stream().distinct().map(this::pseudonym).toArray(String[]::new);
         String detail = e.detail() == null ? null : JSON.writeValueAsString(e.detail());
         return db.sql("select naro_audit_append(?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?)")
                 .param(e.userId()).param(e.action()).param(e.purpose()).param(e.caseId()).param(e.objectType())
@@ -48,7 +48,7 @@ public class AuditLog {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(stored, "HmacSHA256"));
-            return HexFormat.of().formatHex(mac.doFinal(workerId.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(mac.doFinal("subject".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (java.security.GeneralSecurityException ex) {
             throw new IllegalStateException(ex);
         }
