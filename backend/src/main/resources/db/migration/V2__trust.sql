@@ -128,16 +128,20 @@ $$;
 
 -- SECURITY DEFINER, owned by the migration owner: naro_app has no INSERT on the audit tables, so the
 -- only way to write is this function, which sets seq/at/prev_hash/hash itself (no forged chain rows).
--- search_path is pinned so the caller cannot shadow functions or tables.
+-- search_path is pinned (pg_temp last, so temp tables cannot shadow) and every relation is schema-qualified.
 CREATE FUNCTION naro_audit_append(
     p_user text, p_action text, p_purpose text, p_case text, p_object_type text,
     p_result_count int, p_query_hash text, p_flagged boolean, p_detail jsonb, p_subjects text[]
-) RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
-DECLARE r audit_log;
+) RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE r public.audit_log;
 BEGIN
   -- Under REPEATABLE READ the snapshot predates the lock, so we could read a stale chain head and fork.
   IF current_setting('transaction_isolation') <> 'read committed' THEN
     RAISE EXCEPTION 'naro_audit_append requires read committed isolation';
+  END IF;
+  -- subjects are joined by ',' in the canonical entry, so they must be pseudonyms (hex), never free text
+  IF EXISTS (SELECT 1 FROM unnest(coalesce(p_subjects, '{}')) s WHERE s !~ '^[0-9a-f]{64}$') THEN
+    RAISE EXCEPTION 'audit subject must match ^[0-9a-f]{64}$';
   END IF;
   PERFORM pg_advisory_xact_lock(4242);   -- one writer at a time: the chain cannot fork
   r.seq := nextval('public.audit_log_seq_seq');
@@ -145,12 +149,12 @@ BEGIN
   r.user_id := p_user;  r.action := p_action;  r.purpose := p_purpose;  r.case_id := p_case;
   r.object_type := p_object_type;  r.result_count := coalesce(p_result_count, 0);
   r.query_hash := p_query_hash;  r.flagged := coalesce(p_flagged, false);  r.detail := p_detail;
-  SELECT a.hash INTO r.prev_hash FROM audit_log a ORDER BY a.seq DESC LIMIT 1;
+  SELECT a.hash INTO r.prev_hash FROM public.audit_log a ORDER BY a.seq DESC LIMIT 1;
   r.prev_hash := coalesce(r.prev_hash, decode(repeat('00', 32), 'hex'));
-  r.hash := sha256(r.prev_hash || convert_to(naro_audit_canonical(r,
+  r.hash := sha256(r.prev_hash || convert_to(public.naro_audit_canonical(r,
               (SELECT string_agg(s, ',' ORDER BY s COLLATE "C") FROM unnest(coalesce(p_subjects, '{}')) s)), 'UTF8'));
-  INSERT INTO audit_log VALUES (r.*);
-  INSERT INTO audit_subjects (seq, subject) SELECT r.seq, s FROM unnest(coalesce(p_subjects, '{}')) s;
+  INSERT INTO public.audit_log VALUES (r.*);
+  INSERT INTO public.audit_subjects (seq, subject) SELECT r.seq, s FROM unnest(coalesce(p_subjects, '{}')) s;
   RETURN r.seq;
 END $$;
 REVOKE EXECUTE ON FUNCTION naro_audit_append(text,text,text,text,text,int,text,boolean,jsonb,text[]) FROM PUBLIC;

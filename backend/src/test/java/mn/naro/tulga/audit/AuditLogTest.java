@@ -148,4 +148,28 @@ class AuditLogTest extends TrustTestBase {
             }
         }
     }
+
+    @Test
+    void temp_table_shadowing_cannot_hijack_append() throws Exception {
+        long seq;
+        try (var c = java.sql.DriverManager.getConnection(PG.getJdbcUrl(), "naro_app", "naro_app_test");
+             var st = c.createStatement()) {
+            st.execute("create temp table audit_log(x int)");
+            st.execute("create temp table audit_subjects(x int)");
+            var rs = st.executeQuery("select naro_audit_append('so.bat','read',null,null,null,0,null,false,null,'{}')");
+            rs.next();
+            seq = rs.getLong(1);
+        }
+        assertThat(owner().sql("select count(*) from public.audit_log where seq = ?").param(seq).query(Integer.class).single()).isEqualTo(1);
+        assertThat(audit.verify()).isEmpty();
+    }
+
+    @Test
+    void non_hex_subject_rejected() {
+        assertThatThrownBy(() -> app().sql("select naro_audit_append('so.bat','read',null,null,null,0,null,false,null,'{a,b}')")
+                .query(Long.class).single()).rootCause().hasMessageContaining("subject");
+        String ok = "a".repeat(64);
+        assertThat(app().sql("select naro_audit_append('so.bat','read',null,null,null,0,null,false,null,?)")
+                .param(new String[] {ok}).query(Long.class).single()).isPositive();
+    }
 }
