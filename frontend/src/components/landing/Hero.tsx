@@ -23,11 +23,8 @@ export function Hero() {
       <div className="relative z-[4] mx-auto max-w-[1280px] px-5 md:px-8">
         <div className="relative grid min-h-[560px] grid-cols-12 items-center pb-6 pt-14 md:pt-16 lg:min-h-[620px] lg:pb-12">
           <div className="relative z-10 col-span-12 lg:col-span-6">
-            <motion.p {...rise(0)} className="label-mono flex items-center gap-3">
-              <span className="live-dot inline-block size-1.5 bg-accent" aria-hidden /><GlitchText>{t("home.eyebrow")}</GlitchText>
-            </motion.p>
-            <motion.h1 {...rise(0.06)} className="display-xl mt-7 text-[46px] sm:text-[64px] lg:text-[72px]"><GlitchText>{t("home.title")}</GlitchText></motion.h1>
-            <motion.p {...rise(0.12)} className="mt-7 max-w-[34rem] text-[16.5px] leading-relaxed text-muted">{t("home.sub")}</motion.p>
+            <motion.h1 {...rise(0.06)} className="display-xl text-[46px] sm:text-[64px] lg:text-[72px]"><GlitchText>{t("home.title")}</GlitchText></motion.h1>
+            <motion.p {...rise(0.12)} className="mt-6 max-w-[28rem] text-[16.5px] leading-relaxed text-muted">{t("home.sub")}</motion.p>
             <motion.div {...rise(0.18)} className="mt-10 flex flex-wrap gap-3">
               <Link href="/#products" className={buttonVariants({ size: "lg" })}>{t("home.cta1")} <ArrowRight /></Link>
               <a href="mailto:hello@naro.example" className={buttonVariants({ variant: "outline", size: "lg" })}>{t("home.cta2")}</a>
@@ -39,9 +36,9 @@ export function Hero() {
         </div>
       </div>
       <div className="relative z-[4] border-t border-line bg-bg/80">
-        <ul className="mx-auto grid max-w-[1280px] grid-cols-2 divide-line px-5 md:grid-cols-6 md:divide-x md:px-8">
+        <ul className="mx-auto grid max-w-[1280px] grid-cols-2 divide-x divide-line px-5 md:px-8">
           {PRODUCTS.map((p, i) => (
-            <li key={p.slug} className={cn("border-line", i % 2 === 0 && "max-md:border-r", i > 1 && "max-md:border-t", i === 0 && "md:border-l")}>
+            <li key={p.slug} className={cn("border-line", i === 0 && "md:border-l")}>
               <Link href={p.href} className="hover-line group relative flex items-center gap-3 overflow-hidden px-4 py-4 text-[13px]">
                 <Photo src={PRODUCT_IMAGES[p.slug][0]} sizes="256px" className="rp opacity-40" />
                 <span className="relative z-[4] font-mono text-[11px] text-accent">{p.n}</span>

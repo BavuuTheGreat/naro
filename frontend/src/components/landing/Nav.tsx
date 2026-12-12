@@ -87,8 +87,6 @@ export function Nav() {
               </div>
             )}
           </div>
-          <Link className={link} href="/#platform">{t("nav.platform")}</Link>
-          <Link className={link} href="/#company">{t("nav.company")}</Link>
           <Link className={link} href="/principles">{t("nav.principles")}</Link>
         </nav>
 
@@ -109,7 +107,7 @@ export function Nav() {
               <li key={p.slug}><Link href={p.href} className="flex items-center gap-3 py-2.5 text-[14px] text-fg"><span className="relative block h-10 w-16 shrink-0 overflow-hidden"><Photo src={PRODUCT_IMAGES[p.slug][0]} sizes="64px" /></span><span className="flex-1"><span className="mr-3 font-mono text-[11px] text-accent">{p.n}</span>{p.name}</span><StatusDot live={p.live} /></Link></li>
             ))}
           </ul>
-          <div className="mt-4 flex gap-6 text-[14px] text-muted"><Link href="/#platform">{t("nav.platform")}</Link><Link href="/#company">{t("nav.company")}</Link><Link href="/principles">{t("nav.principles")}</Link><Link href="/app" className="text-fg">{t("nav.openApp")}</Link></div>
+          <div className="mt-4 flex gap-6 text-[14px] text-muted"><Link href="/principles">{t("nav.principles")}</Link><Link href="/app" className="text-fg">{t("nav.openApp")}</Link></div>
         </nav>
       )}
     </header>

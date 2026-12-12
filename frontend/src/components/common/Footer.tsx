@@ -24,8 +24,6 @@ export function Footer() {
         <div className="md:col-span-3">
           <p className={h}>{t("foot.company")}</p>
           <ul className="space-y-2.5">
-            <li><Link className={a} href="/#platform">{t("nav.platform")}</Link></li>
-            <li><Link className={a} href="/#company">{t("nav.company")}</Link></li>
             <li><Link className={a} href="/principles">{t("nav.principles")}</Link></li>
             <li><Link className={a} href="/app">{t("nav.openApp")}</Link></li>
             <li><a className={a} href="mailto:hello@naro.example">{t("home.cta2")}</a></li>
