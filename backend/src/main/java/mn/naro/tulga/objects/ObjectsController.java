@@ -285,7 +285,8 @@ class ObjectsController {
         };
         if (idExpr != null && (type.apiName().equals("Worker") || guard.filtersOnWorkerPersonal(osj))) {
             lookups.addAll(db.sql("select distinct " + idExpr + " from (" + c.sql().sql() + ") o where " + idExpr
-                    + " is not null limit " + (RateLimiter.LIMIT + 1)).params(c.sql().params()).query(String.class).list());
+                    // approved runs audit every subject; the rate-limited path only needs LIMIT + 1 to deny
+                    + " is not null" + (approval.isPresent() ? "" : " limit " + (RateLimiter.LIMIT + 1))).params(c.sql().params()).query(String.class).list());
             if (approval.isEmpty() && !limiter.tryConsume(ctx.userId(), ctx.caseId().orElse(null), lookups, clock.instant())) {
                 throw denied(ctx, type, 429, "RATE_LIMITED");
             }

@@ -241,6 +241,32 @@ class ObjectsControllerTest extends ObjectsTestBase {
     }
 
     @Test
+    void approved_aggregate_audits_every_worker() {
+        String set = "{\"type\":\"filter\",\"objectSet\":" + base("Worker")
+                + ",\"where\":{\"type\":\"eq\",\"field\":\"role\",\"value\":\"tester\"}}";
+        request("BQ-AGG", set, SO, "rev.bold", "APPROVED");
+        var r = send("POST", "objectSets/aggregate", SO, INV, CASE, "{\"objectSet\":" + set + "}");
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.json().get("data").get(0).get("count").asInt()).isEqualTo(40);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isZero();
+        long seq = owner().sql("select max(seq) from audit_log where user_id = ?").param(SO).query(Long.class).single();
+        assertThat(owner().sql("select flagged from audit_log where seq = ?").param(seq).query(Boolean.class).single()).isTrue();
+        assertThat(owner().sql("select count(*) from audit_subjects where seq = ?").param(seq).query(Integer.class).single()).isEqualTo(40);
+    }
+
+    @Test
+    void unapproved_aggregate_over_the_limit_429_writes_no_lookups() {
+        for (int i = 0; i < 30; i++) {
+            assertThat(send("GET", "objects/Worker/W-" + (1000 + i), SO, INV, CASE, null).status()).isEqualTo(200);
+        }
+        String set = "{\"type\":\"filter\",\"objectSet\":" + base("Worker")
+                + ",\"where\":{\"type\":\"in\",\"field\":\"workerId\",\"value\":[\"W-1030\",\"W-1031\"]}}";
+        var r = send("POST", "objectSets/aggregate", SO, INV, CASE, "{\"objectSet\":" + set + "}");
+        assertThat(r.status()).isEqualTo(429);
+        assertThat(owner().sql("select count(*) from lookup_events").query(Integer.class).single()).isEqualTo(30);
+    }
+
+    @Test
     void reads_write_subjects_pseudonymised() {
         var r = load(SO, "mine_safety", null, "{\"objectSet\":" + eq(base("ShiftAssignment"), "assignmentId", "A-1") + "}");
         assertThat(r.status()).isEqualTo(200);
