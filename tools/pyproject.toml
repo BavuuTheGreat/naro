@@ -1,0 +1,27 @@
+[project]
+name = "naro_tools"
+version = "0.1.0"
+requires-python = ">=3.12"
+# naro_data is a path dependency (../data); install it first: pip install -e ../data -e .
+dependencies = ["naro_data", "pyspark==4.0.5", "cryptography==51.0.1", "psycopg[binary]==3.3.10"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+naro-verify-audit = "naro_tools.verify_audit:main"
+naro-export = "naro_tools.export:main"
+naro-erase = "naro_tools.erase:main"
+
+[tool.uv.sources]
+naro_data = { path = "../data", editable = true }
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["naro_tools*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
